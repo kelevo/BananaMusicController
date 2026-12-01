@@ -6,6 +6,7 @@
 [![Rust](https://img.shields.io/badge/Rust-2024-orange?logo=rust&logoColor=white)](https://www.rust-lang.org/)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![OpenSpec](https://img.shields.io/badge/OpenSpec-Spec--Driven-7C3AED)](https://openspec.dev/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Widget multimedia flotante, minimalista y siempre visible (*Always-on-Top*) compatible de forma nativa con **macOS** (12.0+) y **Windows 11**. Sincroniza y controla la reproducción multimedia global de tu sistema (Spotify, Apple Music, Google Chrome, YouTube, SoundCloud, VLC, etc.) con una estética adaptativa inspirada en píldora, carátula circular con punch elástico al ritmo del bombo y un espectro bilateral de ondas de audio reactivo en tiempo real estilo After Effects.
@@ -108,10 +109,41 @@ Puedes descargar el instalador oficial o el ejecutable directo desde la sección
 
 ---
 
+## 📐 Flujo de Trabajo con OpenSpec (Spec-Driven Development)
+
+Este proyecto utiliza **[OpenSpec](https://openspec.dev/)** como fuente de verdad para documentar el comportamiento actual del sistema y planificar nuevos cambios antes de escribir código.
+
+### Estructura de `openspec/`
+- `openspec/specs/`: Especificaciones vivas por capacidad (`cross-platform-support`, `tray-only-and-audio-visualizer`), incluyendo el respaldo histórico de las especificaciones previas.
+- `openspec/changes/`: Propuestas, diseños, tareas y *delta specs* de los cambios en curso (con `archive/` para cambios finalizados).
+- `openspec/config.yaml`: Configuración del esquema `spec-driven`, idioma y contexto técnico del proyecto.
+- `.agents/skills/` y `.agents/workflows/`: Las **12 skills y workflows completos** de OpenSpec configurados para Antigravity (`/opsx:explore`, `/opsx:propose`, `/opsx:new`, `/opsx:continue`, `/opsx:ff`, `/opsx:apply`, `/opsx:update`, `/opsx:verify`, `/opsx:sync`, `/opsx:archive`, `/opsx:bulk-archive`, `/opsx:onboard`).
+
+### Comandos útiles de OpenSpec CLI
+```bash
+# Listar todas las especificaciones activas
+openspec list --specs
+
+# Validar especificaciones y cambios con reglas estrictas
+openspec validate --all --strict
+
+# Abrir el panel interactivo de specs y cambios
+openspec view
+```
+
+---
+
 ## 🏗️ Arquitectura del Proyecto
 
 ```text
 Banana-Music-Controller/
+├── .agents/                        # Skills y workflows completos de OpenSpec para Antigravity
+│   ├── skills/openspec-*/          # 12 skills de OpenSpec (SKILL.md)
+│   └── workflows/opsx-*.md         # 12 workflows OPSX
+├── openspec/                       # Especificaciones y cambios gestionados con OpenSpec
+│   ├── config.yaml                 # Contexto técnico y reglas de OpenSpec
+│   ├── specs/                      # Fuente de verdad por capacidad (incluye respaldo legacy)
+│   └── changes/                    # Propuestas activas y archive/
 ├── public/                         # Favicon e iconos web públicos
 ├── src/                            # Frontend en React 19 + TypeScript
 │   ├── assets/                     # Iconos SVG y logos oficiales de la marca
