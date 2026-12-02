@@ -100,7 +100,7 @@ pub fn compute_windows_embedded_geometry(
                 .max(rc_monitor.left + margin_phys)
         }
     } else {
-        (rc_monitor.right - width_phys - (120.0 * safe_scale).round() as i32)
+        (rc_monitor.right - width_phys - (92.0 * safe_scale).round() as i32)
             .max(rc_monitor.left + margin_phys)
     };
 

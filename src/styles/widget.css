@@ -73,61 +73,83 @@ body.compact-window-body #root {
   align-items: center;
 }
 
+/* Modo embebido en barra de tareas de Windows: fondo transparente + iluminación de la carátula */
 .audio-widget-card.is-embedded {
   height: 100%;
-  border-radius: 6px;
+  border-radius: 0;
   cursor: default;
-  background: linear-gradient(90deg, var(--accent-glow, rgba(33, 117, 59, 0.55)) 0%, rgba(28, 28, 32, 0.78) 42%, rgba(28, 28, 32, 0.78) 100%);
+  background: transparent !important;
+  padding: 0 6px;
+  gap: 8px;
 }
 
 .audio-widget-card.is-embedded:active {
   cursor: default;
 }
 
-/* Ajuste ultra-compacto exclusivo para barra de tareas pequeña en Windows (<= 42px) */
-.audio-widget-card.is-ultra-compact {
-  padding: 2px 6px;
+.audio-widget-card.is-embedded .artwork-wrapper {
+  box-shadow: 0 0 12px 2px var(--accent-glow, rgba(33, 117, 59, 0.55));
+}
+
+.audio-widget-card.is-embedded .track-title-text,
+.audio-widget-card.is-embedded .track-artist-text {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+}
+
+.audio-widget-card.is-embedded .playback-controls-group {
+  background: transparent !important;
+  padding: 0 2px;
+  gap: 3px;
+}
+
+.audio-widget-card.is-embedded .control-action-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* Ajuste condicional cuando la barra de tareas de Windows usa iconos pequeños (<= 40px) */
+.audio-widget-card.is-small-taskbar {
+  padding: 0 4px;
   gap: 6px;
 }
 
-.audio-widget-card.is-ultra-compact .widget-top-row {
+.audio-widget-card.is-small-taskbar .widget-top-row {
   height: 100%;
   gap: 4px;
 }
 
-.audio-widget-card.is-ultra-compact .track-info-container {
+.audio-widget-card.is-small-taskbar .track-info-container {
   height: 100%;
-  gap: 0;
+  gap: 1px;
+  justify-content: center;
 }
 
-.audio-widget-card.is-ultra-compact .track-title-text {
-  font-size: 11px;
+.audio-widget-card.is-small-taskbar .track-title-text {
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.audio-widget-card.is-small-taskbar .track-artist-text {
+  font-size: 8px;
+  font-weight: 400;
   line-height: 1.1;
+  opacity: 0.82;
 }
 
-.audio-widget-card.is-ultra-compact .track-artist-text {
-  font-size: 8.5px;
-  line-height: 1.1;
-  opacity: 0.85;
-}
-
-.audio-widget-card.is-ultra-compact .playback-controls-group {
-  height: 24px;
-  padding: 0 3px;
+.audio-widget-card.is-small-taskbar .playback-controls-group {
+  height: 22px;
   gap: 2px;
-  background: rgba(255, 255, 255, 0.06);
-  border-radius: 12px;
 }
 
-.audio-widget-card.is-ultra-compact .control-action-btn.btn-prev,
-.audio-widget-card.is-ultra-compact .control-action-btn.btn-next {
-  width: 18px;
-  height: 18px;
+.audio-widget-card.is-small-taskbar .control-action-btn.btn-prev,
+.audio-widget-card.is-small-taskbar .control-action-btn.btn-next {
+  width: 17px;
+  height: 17px;
 }
 
-.audio-widget-card.is-ultra-compact .control-action-btn.btn-play-pause {
-  width: 24px;
-  height: 24px;
+.audio-widget-card.is-small-taskbar .control-action-btn.btn-play-pause {
+  width: 22px;
+  height: 22px;
 }
 
 /* Columna Izquierda: Carátula (52x52 px exactos de Figma con Wave Spectrum de audio detrás) */

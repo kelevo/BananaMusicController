@@ -23,8 +23,8 @@ export const PlaybackControls: React.FC<PlaybackControlsProps> = ({
   onTogglePlayPause,
   onNext,
 }) => {
-  const skipIconSize = compact ? 15 : 22;
-  const playIconSize = compact ? 22 : 32;
+  const skipIconSize = compact ? 13 : 22;
+  const playIconSize = compact ? 19 : 32;
 
   return (
     <div className="playback-controls-group">

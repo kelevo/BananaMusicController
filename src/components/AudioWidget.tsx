@@ -96,16 +96,16 @@ export const AudioWidget: React.FC<AudioWidgetProps> = ({
   };
 
   const activeColor = extractedColor || media.accentColor || "#21753B";
-  const isUltraCompact = isEmbedded && targetHeight <= 42;
-  const artworkSize = isUltraCompact
-    ? Math.max(20, Math.min(30, targetHeight - 6))
+  const isSmallTaskbar = isEmbedded && targetHeight <= 40;
+  const artworkSize = isSmallTaskbar
+    ? Math.max(20, Math.min(26, targetHeight - 6))
     : isCompact
       ? Math.max(28, Math.min(48, targetHeight - 10))
       : 52;
 
   const dynamicStyles = {
     "--accent-color": activeColor,
-    "--accent-glow": hexToRgba(activeColor, 0.45),
+    "--accent-glow": hexToRgba(activeColor, 0.55),
     "--widget-height": `${targetHeight}px`,
   } as React.CSSProperties;
 
@@ -117,7 +117,7 @@ export const AudioWidget: React.FC<AudioWidgetProps> = ({
     "audio-widget-card",
     isCompact ? "is-compact" : "",
     isEmbedded ? "is-embedded" : "",
-    isUltraCompact ? "is-ultra-compact" : "",
+    isSmallTaskbar ? "is-small-taskbar" : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -155,7 +155,7 @@ export const AudioWidget: React.FC<AudioWidgetProps> = ({
           <PlaybackControls
             status={media.status}
             disabled={!hasActiveMedia}
-            compact={isUltraCompact}
+            compact={isSmallTaskbar}
             onPrevious={onPrevious}
             onTogglePlayPause={onTogglePlayPause}
             onNext={onNext}

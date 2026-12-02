@@ -3,7 +3,9 @@
   white-space: nowrap;
   position: relative;
   width: 100%;
-  display: block;
+  display: flex;
+  align-items: center;
+  line-height: 1;
 }
 
 .marquee-container.overflowing {
