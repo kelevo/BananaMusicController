@@ -96,9 +96,12 @@ export const AudioWidget: React.FC<AudioWidgetProps> = ({
   };
 
   const activeColor = extractedColor || media.accentColor || "#21753B";
-  const artworkSize = isCompact
-    ? Math.max(28, Math.min(48, targetHeight - 10))
-    : 52;
+  const isUltraCompact = isEmbedded && targetHeight <= 42;
+  const artworkSize = isUltraCompact
+    ? Math.max(20, Math.min(30, targetHeight - 6))
+    : isCompact
+      ? Math.max(28, Math.min(48, targetHeight - 10))
+      : 52;
 
   const dynamicStyles = {
     "--accent-color": activeColor,
@@ -114,6 +117,7 @@ export const AudioWidget: React.FC<AudioWidgetProps> = ({
     "audio-widget-card",
     isCompact ? "is-compact" : "",
     isEmbedded ? "is-embedded" : "",
+    isUltraCompact ? "is-ultra-compact" : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -151,6 +155,7 @@ export const AudioWidget: React.FC<AudioWidgetProps> = ({
           <PlaybackControls
             status={media.status}
             disabled={!hasActiveMedia}
+            compact={isUltraCompact}
             onPrevious={onPrevious}
             onTogglePlayPause={onTogglePlayPause}
             onNext={onNext}

@@ -140,9 +140,11 @@ fn perform_gsmtc_seek(seconds: f64) {
         if let Ok(mgr) = GlobalSystemMediaTransportControlsSessionManager::RequestAsync()
             .and_then(|op| op.join())
         {
-            if let Ok(session) = mgr.GetCurrentSession() {
+            if let Some(session) = select_best_windows_session(&mgr) {
                 let ticks = (seconds * 10_000_000.0) as i64;
-                let _ = session.TryChangePlaybackPositionAsync(ticks).and_then(|op| op.join());
+                let _ = session
+                    .TryChangePlaybackPositionAsync(ticks)
+                    .and_then(|op| op.join());
             }
         }
 
@@ -153,12 +155,66 @@ fn perform_gsmtc_seek(seconds: f64) {
 }
 
 #[cfg(target_os = "windows")]
-fn send_media_key(vk: u8) {
+#[derive(Debug, Clone, Copy)]
+enum WindowsMediaAction {
+    PlayPause,
+    Next,
+    Previous,
+}
+
+#[cfg(target_os = "windows")]
+fn send_media_key_extended(vk: u8) {
     unsafe {
+        const KEYEVENTF_EXTENDEDKEY: u32 = 0x0001;
         const KEYEVENTF_KEYUP: u32 = 0x0002;
-        keybd_event(vk, 0, 0, 0);
-        keybd_event(vk, 0, KEYEVENTF_KEYUP, 0);
+        keybd_event(vk, 0, KEYEVENTF_EXTENDEDKEY, 0);
+        keybd_event(vk, 0, KEYEVENTF_EXTENDEDKEY | KEYEVENTF_KEYUP, 0);
     }
+}
+
+#[cfg(target_os = "windows")]
+fn dispatch_windows_media_action(action: WindowsMediaAction) {
+    std::thread::spawn(move || {
+        const RO_INIT_MULTITHREADED: i32 = 1;
+        unsafe {
+            let _ = RoInitialize(RO_INIT_MULTITHREADED);
+        }
+
+        let gsmtc_handled = GlobalSystemMediaTransportControlsSessionManager::RequestAsync()
+            .and_then(|op| op.join())
+            .ok()
+            .and_then(|mgr| select_best_windows_session(&mgr))
+            .map(|session| match action {
+                WindowsMediaAction::PlayPause => session
+                    .TryTogglePlayPauseAsync()
+                    .and_then(|op| op.join())
+                    .unwrap_or(false),
+                WindowsMediaAction::Next => session
+                    .TrySkipNextAsync()
+                    .and_then(|op| op.join())
+                    .unwrap_or(false),
+                WindowsMediaAction::Previous => session
+                    .TrySkipPreviousAsync()
+                    .and_then(|op| op.join())
+                    .unwrap_or(false),
+            })
+            .unwrap_or(false);
+
+        unsafe {
+            RoUninitialize();
+        }
+
+        if !gsmtc_handled {
+            let vk = match action {
+                WindowsMediaAction::PlayPause => 0xB3, // VK_MEDIA_PLAY_PAUSE
+                WindowsMediaAction::Next => 0xB0,      // VK_MEDIA_NEXT_TRACK
+                WindowsMediaAction::Previous => 0xB1,  // VK_MEDIA_PREV_TRACK
+            };
+            send_media_key_extended(vk);
+        }
+
+        trigger_decoupled_query_delayed(180);
+    });
 }
 
 #[tauri::command]
@@ -174,36 +230,42 @@ pub fn get_media_state() -> Result<MediaState, String> {
 #[tauri::command]
 pub fn media_play_pause() -> Result<(), String> {
     #[cfg(target_os = "windows")]
-    send_media_key(0xB3); // VK_MEDIA_PLAY_PAUSE
+    dispatch_windows_media_action(WindowsMediaAction::PlayPause);
 
     #[cfg(target_os = "macos")]
-    crate::media_controller_macos::send_play_pause_macos();
+    {
+        crate::media_controller_macos::send_play_pause_macos();
+        trigger_decoupled_query_delayed(200);
+    }
 
-    trigger_decoupled_query_delayed(200);
     Ok(())
 }
 
 #[tauri::command]
 pub fn media_next() -> Result<(), String> {
     #[cfg(target_os = "windows")]
-    send_media_key(0xB0); // VK_MEDIA_NEXT_TRACK
+    dispatch_windows_media_action(WindowsMediaAction::Next);
 
     #[cfg(target_os = "macos")]
-    crate::media_controller_macos::send_next_macos();
+    {
+        crate::media_controller_macos::send_next_macos();
+        trigger_decoupled_query_delayed(220);
+    }
 
-    trigger_decoupled_query_delayed(220);
     Ok(())
 }
 
 #[tauri::command]
 pub fn media_previous() -> Result<(), String> {
     #[cfg(target_os = "windows")]
-    send_media_key(0xB1); // VK_MEDIA_PREV_TRACK
+    dispatch_windows_media_action(WindowsMediaAction::Previous);
 
     #[cfg(target_os = "macos")]
-    crate::media_controller_macos::send_previous_macos();
+    {
+        crate::media_controller_macos::send_previous_macos();
+        trigger_decoupled_query_delayed(220);
+    }
 
-    trigger_decoupled_query_delayed(220);
     Ok(())
 }
 

@@ -74,13 +74,60 @@ body.compact-window-body #root {
 }
 
 .audio-widget-card.is-embedded {
-  border-radius: 10px;
+  height: 100%;
+  border-radius: 6px;
   cursor: default;
-  background: linear-gradient(90deg, var(--accent-color, #21753B) 0%, rgba(28, 28, 32, 0.94) 38%, rgba(28, 28, 32, 0.94) 100%);
+  background: linear-gradient(90deg, var(--accent-glow, rgba(33, 117, 59, 0.55)) 0%, rgba(28, 28, 32, 0.78) 42%, rgba(28, 28, 32, 0.78) 100%);
 }
 
 .audio-widget-card.is-embedded:active {
   cursor: default;
+}
+
+/* Ajuste ultra-compacto exclusivo para barra de tareas pequeña en Windows (<= 42px) */
+.audio-widget-card.is-ultra-compact {
+  padding: 2px 6px;
+  gap: 6px;
+}
+
+.audio-widget-card.is-ultra-compact .widget-top-row {
+  height: 100%;
+  gap: 4px;
+}
+
+.audio-widget-card.is-ultra-compact .track-info-container {
+  height: 100%;
+  gap: 0;
+}
+
+.audio-widget-card.is-ultra-compact .track-title-text {
+  font-size: 11px;
+  line-height: 1.1;
+}
+
+.audio-widget-card.is-ultra-compact .track-artist-text {
+  font-size: 8.5px;
+  line-height: 1.1;
+  opacity: 0.85;
+}
+
+.audio-widget-card.is-ultra-compact .playback-controls-group {
+  height: 24px;
+  padding: 0 3px;
+  gap: 2px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+}
+
+.audio-widget-card.is-ultra-compact .control-action-btn.btn-prev,
+.audio-widget-card.is-ultra-compact .control-action-btn.btn-next {
+  width: 18px;
+  height: 18px;
+}
+
+.audio-widget-card.is-ultra-compact .control-action-btn.btn-play-pause {
+  width: 24px;
+  height: 24px;
 }
 
 /* Columna Izquierda: Carátula (52x52 px exactos de Figma con Wave Spectrum de audio detrás) */

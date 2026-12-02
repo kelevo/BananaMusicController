@@ -6,12 +6,116 @@ use tauri::{AppHandle, LogicalSize, Manager, PhysicalPosition, WebviewUrl, Webvi
 #[cfg(target_os = "windows")]
 use std::sync::atomic::{AtomicBool, Ordering};
 #[cfg(target_os = "windows")]
+use std::sync::Mutex as StdMutex;
+#[cfg(target_os = "windows")]
 use tauri::PhysicalSize;
 
 pub const NORMAL_WINDOW_WIDTH: f64 = 330.0;
 pub const NORMAL_WINDOW_HEIGHT: f64 = 86.0;
 pub const NORMAL_CARD_HEIGHT: u32 = 70;
 pub const COMPACT_WINDOW_WIDTH: f64 = 276.0;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[repr(C)]
+pub struct WinRect {
+    pub left: i32,
+    pub top: i32,
+    pub right: i32,
+    pub bottom: i32,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct EmbeddedGeometry {
+    pub x: i32,
+    pub y: i32,
+    pub width: u32,
+    pub height: u32,
+    pub logical_height: u32,
+}
+
+/// Calcula las coordenadas físicas y altura lógica del reproductor embebido en Windows,
+/// soportando barra de tareas en borde superior o inferior y tamaños pequeño/estándar/grande.
+pub fn compute_windows_embedded_geometry(
+    rc_monitor: WinRect,
+    rc_work: WinRect,
+    taskbar_hwnd_rect: Option<WinRect>,
+    tray_notify_rect: Option<WinRect>,
+    is_primary: bool,
+    side: &str,
+    scale: f64,
+) -> EmbeddedGeometry {
+    let safe_scale = if scale.is_finite() && scale > 0.25 {
+        scale
+    } else {
+        1.0
+    };
+
+    let min_h = (26.0 * safe_scale).round() as i32;
+    let max_h = (96.0 * safe_scale).round() as i32;
+    let default_h = (48.0 * safe_scale).round() as i32;
+
+    let top_bar = rc_work.top - rc_monitor.top;
+    let bottom_bar = rc_monitor.bottom - rc_work.bottom;
+
+    let (bar_top, bar_h) = if top_bar >= min_h && top_bar <= max_h {
+        // Barra de tareas nativa en la parte superior
+        (rc_monitor.top, top_bar)
+    } else if bottom_bar >= min_h && bottom_bar <= max_h {
+        // Barra de tareas en la parte inferior
+        (rc_work.bottom, bottom_bar)
+    } else if let Some(tb) = taskbar_hwnd_rect {
+        let h = tb.bottom - tb.top;
+        if h >= min_h && h <= max_h {
+            (tb.top, h)
+        } else {
+            (rc_monitor.bottom - default_h, default_h)
+        }
+    } else {
+        (rc_monitor.bottom - default_h, default_h)
+    };
+
+    // Pequeño inset vertical para quedar limpiamente DENTRO de la franja de la barra
+    let inset_v = (2.0 * safe_scale).round() as i32;
+    let height_phys = (bar_h - inset_v * 2).max((24.0 * safe_scale).round() as i32);
+    let y_phys = bar_top + (bar_h - height_phys) / 2;
+
+    let width_phys = (COMPACT_WINDOW_WIDTH * safe_scale).round() as i32;
+    let margin_phys = (10.0 * safe_scale).round() as i32;
+
+    let x_phys = if side == "left" {
+        rc_monitor.left + margin_phys
+    } else if is_primary {
+        if let Some(tray) = tray_notify_rect {
+            let valid_tray = tray.right > tray.left
+                && tray.left > rc_monitor.left
+                && tray.right <= rc_monitor.right + 4;
+            if valid_tray {
+                (tray.left - width_phys - margin_phys).max(rc_monitor.left + margin_phys)
+            } else {
+                (rc_monitor.right - width_phys - (170.0 * safe_scale).round() as i32)
+                    .max(rc_monitor.left + margin_phys)
+            }
+        } else {
+            (rc_monitor.right - width_phys - (170.0 * safe_scale).round() as i32)
+                .max(rc_monitor.left + margin_phys)
+        }
+    } else {
+        (rc_monitor.right - width_phys - (120.0 * safe_scale).round() as i32)
+            .max(rc_monitor.left + margin_phys)
+    };
+
+    let logical_height = ((height_phys as f64) / safe_scale)
+        .round()
+        .clamp(24.0, 80.0) as u32;
+
+    EmbeddedGeometry {
+        x: x_phys,
+        y: y_phys,
+        width: width_phys.max(1) as u32,
+        height: height_phys.max(1) as u32,
+        logical_height,
+    }
+}
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -27,14 +131,10 @@ pub struct MonitorInfoDto {
 static WINDOWS_EMBEDDED_ACTIVE: AtomicBool = AtomicBool::new(false);
 
 #[cfg(target_os = "windows")]
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct Rect {
-    left: i32,
-    top: i32,
-    right: i32,
-    bottom: i32,
-}
+static LAST_EMBEDDED_GEOMETRY: StdMutex<Option<EmbeddedGeometry>> = StdMutex::new(None);
+
+#[cfg(target_os = "windows")]
+type Rect = WinRect;
 
 #[cfg(target_os = "windows")]
 #[repr(C)]
@@ -76,6 +176,8 @@ unsafe extern "system" {
         lpsz_window: *const u16,
     ) -> isize;
     fn GetWindowRect(hwnd: isize, lp_rect: *mut Rect) -> i32;
+    fn GetForegroundWindow() -> isize;
+    fn GetClassNameW(hwnd: isize, lp_class_name: *mut u16, n_max_count: i32) -> i32;
 }
 
 #[cfg(target_os = "windows")]
@@ -131,17 +233,58 @@ pub fn reinforce_topmost_noactivate(window: &Window) {
     }
 }
 
-/// Inicia un mantenedor liviano de z-order para Windows cuando el modo embebido está activo
+#[cfg(target_os = "windows")]
+fn is_foreground_taskbar() -> bool {
+    unsafe {
+        let fg = GetForegroundWindow();
+        if fg == 0 {
+            return false;
+        }
+        let mut buf = [0u16; 64];
+        let len = GetClassNameW(fg, buf.as_mut_ptr(), buf.len() as i32);
+        if len <= 0 {
+            return false;
+        }
+        let class_name = String::from_utf16_lossy(&buf[..len as usize]);
+        class_name == "Shell_TrayWnd" || class_name == "Shell_SecondaryTrayWnd"
+    }
+}
+
+/// Inicia un mantenedor reactivo de z-order y geometría para Windows cuando el modo embebido está activo
 #[cfg(target_os = "windows")]
 pub fn start_windows_embedded_zorder_keeper(app: AppHandle) {
     std::thread::Builder::new()
         .name("win-taskbar-zorder-keeper".to_string())
-        .spawn(move || loop {
-            std::thread::sleep(std::time::Duration::from_millis(1500));
-            if WINDOWS_EMBEDDED_ACTIVE.load(Ordering::Relaxed) {
-                if let Some(win) = app.get_webview_window("main") {
-                    if win.is_visible().unwrap_or(false) {
-                        reinforce_topmost_noactivate(&win.as_ref().window());
+        .spawn(move || {
+            let mut tick: u32 = 0;
+            loop {
+                std::thread::sleep(std::time::Duration::from_millis(350));
+                if !WINDOWS_EMBEDDED_ACTIVE.load(Ordering::Relaxed) {
+                    tick = 0;
+                    continue;
+                }
+                tick = tick.wrapping_add(1);
+
+                // Reafirmar topmost inmediatamente si el usuario hizo clic en la barra de tareas,
+                // o periódicamente cada ~1.4s como red de seguridad
+                if is_foreground_taskbar() || tick % 4 == 0 {
+                    if let Some(win) = app.get_webview_window("main") {
+                        if win.is_visible().unwrap_or(false) {
+                            reinforce_topmost_noactivate(&win.as_ref().window());
+                        }
+                    }
+                }
+
+                // Cada ~2.1s comprobar si cambió la posición o tamaño de la barra de tareas
+                if tick % 6 == 0 {
+                    if let Some(state) = app.try_state::<crate::settings::SettingsState>() {
+                        if let Ok(guard) = state.current.lock() {
+                            let settings = guard.clone();
+                            drop(guard);
+                            if settings.windows_mode == "embedded" {
+                                let _ = sync_windows_embedded_if_changed(&app, &settings);
+                            }
+                        }
                     }
                 }
             }
@@ -267,10 +410,62 @@ fn get_primary_tray_notify_rect() -> Option<Rect> {
 }
 
 #[cfg(target_os = "windows")]
-fn apply_windows_embedded_layout(
+fn get_taskbar_rect_for_monitor(rc_monitor: Rect, is_primary: bool) -> Option<Rect> {
+    if is_primary {
+        let tray_class = to_wide_null("Shell_TrayWnd");
+        unsafe {
+            let hwnd = FindWindowW(tray_class.as_ptr(), std::ptr::null());
+            if hwnd != 0 {
+                let mut rect = Rect {
+                    left: 0,
+                    top: 0,
+                    right: 0,
+                    bottom: 0,
+                };
+                if GetWindowRect(hwnd, &mut rect) != 0 && rect.right > rect.left && rect.bottom > rect.top {
+                    return Some(rect);
+                }
+            }
+        }
+        return None;
+    }
+
+    let sec_class = to_wide_null("Shell_SecondaryTrayWnd");
+    unsafe {
+        let mut child_after: isize = 0;
+        loop {
+            let hwnd = FindWindowExW(0, child_after, sec_class.as_ptr(), std::ptr::null());
+            if hwnd == 0 {
+                break;
+            }
+            let mut rect = Rect {
+                left: 0,
+                top: 0,
+                right: 0,
+                bottom: 0,
+            };
+            if GetWindowRect(hwnd, &mut rect) != 0 && rect.right > rect.left && rect.bottom > rect.top {
+                let cx = (rect.left + rect.right) / 2;
+                let cy = (rect.top + rect.bottom) / 2;
+                if cx >= rc_monitor.left
+                    && cx <= rc_monitor.right
+                    && cy >= rc_monitor.top
+                    && cy <= rc_monitor.bottom
+                {
+                    return Some(rect);
+                }
+            }
+            child_after = hwnd;
+        }
+    }
+    None
+}
+
+#[cfg(target_os = "windows")]
+fn resolve_windows_embedded_geometry(
     app: &AppHandle,
     settings: &AppSettings,
-) -> Result<u32, String> {
+) -> Result<EmbeddedGeometry, String> {
     let win = app
         .get_webview_window("main")
         .ok_or_else(|| "No se encontró la ventana principal".to_string())?;
@@ -301,7 +496,6 @@ fn apply_windows_embedded_layout(
         .map(|p| p.position().x == mon_pos.x && p.position().y == mon_pos.y)
         .unwrap_or(true);
 
-    // Consultar rc_monitor y rc_work exactos con GetMonitorInfoW
     let center_pt = Point {
         x: mon_pos.x + (mon_size.width as i32) / 2,
         y: mon_pos.y + (mon_size.height as i32) / 2,
@@ -332,42 +526,60 @@ fn apply_windows_embedded_layout(
         }
     }
 
-    // Calcular altura real de la barra de tareas en píxeles físicos
-    let raw_taskbar_h = rc_monitor.bottom - rc_work.bottom;
-    let taskbar_h_phys = if raw_taskbar_h >= (32.0 * scale) as i32 && raw_taskbar_h <= (96.0 * scale) as i32 {
-        raw_taskbar_h
+    let taskbar_rect = get_taskbar_rect_for_monitor(rc_monitor, is_primary);
+    let tray_notify_rect = if is_primary {
+        get_primary_tray_notify_rect()
     } else {
-        (48.0 * scale).round() as i32
+        None
     };
 
-    let width_phys = (COMPACT_WINDOW_WIDTH * scale).round() as i32;
-    let margin_phys = (12.0 * scale).round() as i32;
-    let y_phys = rc_monitor.bottom - taskbar_h_phys;
+    Ok(compute_windows_embedded_geometry(
+        rc_monitor,
+        rc_work,
+        taskbar_rect,
+        tray_notify_rect,
+        is_primary,
+        &settings.windows_side,
+        scale,
+    ))
+}
 
-    let x_phys = if settings.windows_side == "left" {
-        rc_monitor.left + margin_phys
-    } else {
-        // Lado derecho: respetar el área del reloj/System Tray en el monitor principal
-        if is_primary {
-            if let Some(tray_rect) = get_primary_tray_notify_rect() {
-                (tray_rect.left - width_phys - margin_phys).max(rc_monitor.left + margin_phys)
-            } else {
-                rc_monitor.right - width_phys - (170.0 * scale).round() as i32
-            }
-        } else {
-            rc_monitor.right - width_phys - (120.0 * scale).round() as i32
-        }
+#[cfg(target_os = "windows")]
+fn sync_windows_embedded_if_changed(
+    app: &AppHandle,
+    settings: &AppSettings,
+) -> Result<(), String> {
+    let geom = resolve_windows_embedded_geometry(app, settings)?;
+    let changed = {
+        let guard = LAST_EMBEDDED_GEOMETRY.lock().map_err(|e| e.to_string())?;
+        *guard != Some(geom)
     };
+    if changed {
+        let _ = apply_windows_embedded_layout(app, settings)?;
+    }
+    Ok(())
+}
+
+#[cfg(target_os = "windows")]
+fn apply_windows_embedded_layout(
+    app: &AppHandle,
+    settings: &AppSettings,
+) -> Result<u32, String> {
+    let win = app
+        .get_webview_window("main")
+        .ok_or_else(|| "No se encontró la ventana principal".to_string())?;
+
+    let geom = resolve_windows_embedded_geometry(app, settings)?;
 
     win.set_size(tauri::Size::Physical(PhysicalSize {
-        width: width_phys as u32,
-        height: taskbar_h_phys as u32,
+        width: geom.width,
+        height: geom.height,
     }))
     .map_err(|e| e.to_string())?;
 
     win.set_position(tauri::Position::Physical(PhysicalPosition {
-        x: x_phys,
-        y: y_phys,
+        x: geom.x,
+        y: geom.y,
     }))
     .map_err(|e| e.to_string())?;
 
@@ -376,8 +588,11 @@ fn apply_windows_embedded_layout(
     reinforce_topmost_noactivate(&raw_win);
     WINDOWS_EMBEDDED_ACTIVE.store(true, Ordering::Relaxed);
 
-    let taskbar_h_logical = ((taskbar_h_phys as f64) / scale).round().clamp(36.0, 80.0) as u32;
-    Ok(taskbar_h_logical)
+    if let Ok(mut guard) = LAST_EMBEDDED_GEOMETRY.lock() {
+        *guard = Some(geom);
+    }
+
+    Ok(geom.logical_height)
 }
 
 /// Aplica el modo de ventana activo según la configuración y devuelve el payload efectivo para el frontend
@@ -599,4 +814,112 @@ pub fn snap_to_bottom_right(window: Window) -> Result<(), String> {
 #[tauri::command]
 pub fn close_app(app_handle: AppHandle) {
     app_handle.exit(0);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn embedded_geometry_detects_top_small_taskbar_and_aligns_beside_tray() {
+        // Monitor 1920x1080 con barra de tareas superior pequeña de 36px y TrayNotifyWnd en [1680..1920]
+        let rc_monitor = WinRect {
+            left: 0,
+            top: 0,
+            right: 1920,
+            bottom: 1080,
+        };
+        let rc_work = WinRect {
+            left: 0,
+            top: 36,
+            right: 1920,
+            bottom: 1080,
+        };
+        let tray = WinRect {
+            left: 1680,
+            top: 0,
+            right: 1920,
+            bottom: 36,
+        };
+
+        let g = compute_windows_embedded_geometry(
+            rc_monitor,
+            rc_work,
+            None,
+            Some(tray),
+            true,
+            "right",
+            1.0,
+        );
+
+        assert_eq!(g.y, 2, "Debe quedar dentro de la barra superior con inset de 2px");
+        assert_eq!(g.height, 32, "Altura física debe ser 36 - 4 = 32px");
+        assert_eq!(g.logical_height, 32);
+        assert_eq!(g.x, 1680 - 276 - 10, "Debe quedar justo a la izquierda del System Tray");
+    }
+
+    #[test]
+    fn embedded_geometry_detects_bottom_standard_taskbar() {
+        let rc_monitor = WinRect {
+            left: 0,
+            top: 0,
+            right: 1920,
+            bottom: 1080,
+        };
+        let rc_work = WinRect {
+            left: 0,
+            top: 0,
+            right: 1920,
+            bottom: 1032,
+        };
+
+        let g = compute_windows_embedded_geometry(
+            rc_monitor,
+            rc_work,
+            None,
+            None,
+            true,
+            "right",
+            1.0,
+        );
+
+        assert_eq!(g.y, 1034);
+        assert_eq!(g.height, 44);
+        assert_eq!(g.logical_height, 44);
+        assert!(g.x < 1920 - 276);
+    }
+
+    #[test]
+    fn embedded_geometry_ignores_degenerate_tray_rect() {
+        let rc_monitor = WinRect {
+            left: 0,
+            top: 0,
+            right: 1920,
+            bottom: 1080,
+        };
+        let rc_work = WinRect {
+            left: 0,
+            top: 40,
+            right: 1920,
+            bottom: 1080,
+        };
+        let bad_tray = WinRect {
+            left: 0,
+            top: 0,
+            right: 0,
+            bottom: 0,
+        };
+
+        let g = compute_windows_embedded_geometry(
+            rc_monitor,
+            rc_work,
+            None,
+            Some(bad_tray),
+            true,
+            "right",
+            1.0,
+        );
+
+        assert_eq!(g.x, 1920 - 276 - 170);
+    }
 }
