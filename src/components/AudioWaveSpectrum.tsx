@@ -6,10 +6,9 @@ import { AudioBands } from "../types/media";
 interface AudioWaveSpectrumProps {
   isPlaying: boolean;
   palette: FourColorPalette;
+  size?: number;
 }
 
-const CANVAS_SIZE = 120;
-const BASE_RADIUS = 26; // Radio del contorno de la carátula circular (52px / 2)
 const POINTS_COUNT = 80; // 80 puntos para un trazado suave de las alas y el pellizco central
 
 /**
@@ -40,15 +39,21 @@ function drawSmoothSpline(ctx: CanvasRenderingContext2D, points: { x: number; y:
 export const AudioWaveSpectrum: React.FC<AudioWaveSpectrumProps> = ({
   isPlaying,
   palette,
+  size = 52,
 }) => {
+  const canvasSize = Math.round(size * 2.3);
+  const baseRadius = size / 2;
+  const scaleRatio = size / 52;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animFrameIdRef = useRef<number | null>(null);
   const amplitudeRef = useRef<number>(isPlaying ? 1.0 : 0.0);
   const timeRef = useRef<number>(0);
 
-  // Bandas reales de audio recibidas de WASAPI Loopback en Rust
+  // Bandas reales de audio recibidas de CoreAudio/WASAPI en Rust
   const bandsRef = useRef<AudioBands>({ bass: 0, mid: 0, treble: 0 });
   const smoothedBassRef = useRef<number>(0);
+  const smoothedMidRef = useRef<number>(0);
+  const smoothedTrebleRef = useRef<number>(0);
 
   // Suscripción al stream de análisis espectral WASAPI emitido por Rust (~35 Hz)
   useEffect(() => {
@@ -72,11 +77,11 @@ export const AudioWaveSpectrum: React.FC<AudioWaveSpectrumProps> = ({
 
     // Soporte para densidad de píxeles en pantallas de alta resolución (Retina / 4K)
     const dpr = window.devicePixelRatio || 1;
-    canvas.width = CANVAS_SIZE * dpr;
-    canvas.height = CANVAS_SIZE * dpr;
+    canvas.width = canvasSize * dpr;
+    canvas.height = canvasSize * dpr;
     ctx.scale(dpr, dpr);
 
-    const center = CANVAS_SIZE / 2;
+    const center = canvasSize / 2;
 
     const render = () => {
       const targetAmp = isPlaying ? 1.0 : 0.0;
@@ -87,41 +92,54 @@ export const AudioWaveSpectrum: React.FC<AudioWaveSpectrumProps> = ({
       // Si está en pausa y la amplitud ya se replegó por completo, limpiar y pausar loop
       if (!isPlaying && currentAmp < 0.005) {
         amplitudeRef.current = 0;
-        ctx.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+        ctx.clearRect(0, 0, canvasSize, canvasSize);
         animFrameIdRef.current = null;
         return;
       }
 
-      ctx.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+      ctx.clearRect(0, 0, canvasSize, canvasSize);
 
-      // Suavizado del bajo (bass) en tiempo real
+      // Suavizado asimétrico por banda (subida rápida, caída ágil para que bajen entre golpes)
       const targetBass = isPlaying ? bandsRef.current.bass : 0;
-      smoothedBassRef.current += (targetBass - smoothedBassRef.current) * 0.28;
-      const bass = smoothedBassRef.current;
+      const targetMid = isPlaying ? bandsRef.current.mid : 0;
+      const targetTreble = isPlaying ? bandsRef.current.treble : 0;
+
+      const bassRate = targetBass > smoothedBassRef.current ? 0.52 : 0.30;
+      const midRate = targetMid > smoothedMidRef.current ? 0.48 : 0.28;
+      const trebleRate = targetTreble > smoothedTrebleRef.current ? 0.50 : 0.32;
+
+      smoothedBassRef.current += (targetBass - smoothedBassRef.current) * bassRate;
+      smoothedMidRef.current += (targetMid - smoothedMidRef.current) * midRate;
+      smoothedTrebleRef.current += (targetTreble - smoothedTrebleRef.current) * trebleRate;
+
+      // Curva de potencia (gamma ~1.45) para reservar la máxima apertura solo a picos reales
+      const bass = Math.pow(Math.max(0, smoothedBassRef.current), 1.45);
+      const mid = Math.pow(Math.max(0, smoothedMidRef.current), 1.38);
+      const treble = Math.pow(Math.max(0, smoothedTrebleRef.current), 1.35);
+
+      // Energía diferenciada por capa (multi-banda)
+      const energyOuter = bass;
+      const energyMiddle = Math.min(1, bass * 0.6 + mid * 0.45);
+      const energyInner = Math.min(1, mid * 0.55 + treble * 0.5);
 
       // Ritmo de tiempo suave para respiración sutil en silencio (sin rotación)
       timeRef.current += 0.035;
       const t = timeRef.current;
-      const subtleBreath = bass > 0.03 ? 0.0 : 0.15 * Math.sin(t * 2.2);
+      const subtleBreath =
+        energyOuter > 0.04 || energyMiddle > 0.04 ? 0.0 : 0.14 * Math.sin(t * 2.2);
 
       // =========================================================================
       // ESPECTRO DE ONDAS INSPIRADO EN AFTER EFFECTS (SIMETRÍA BILATERAL LÍQUIDA):
-      // - 2 Alas laterales simétricas que se abren y bombean con el bajo.
-      // - En la parte superior, convergen suavemente y se desvanecen en el centro.
-      // - En la parte inferior, forman una base redondeada limpia.
-      // - 3 Capas concéntricas estrechas y ceñidas en escalón uniforme.
+      // - 2 Alas laterales simétricas que suben y bajan dinámicamente con el ritmo.
+      // - Capa exterior: golpe de bajo/bombo; intermedia: bajo+medios; interior: medios+agudos.
       // =========================================================================
 
-      // Función generadora de la silueta de alas laterales estilo After Effects
-      // con simetría bilateral matemática exacta (espejo perfecto izquierda/derecha)
       const calculateWingRadius = (
         angle: number,
         baseOffset: number,
-        layerScale: number
+        layerScale: number,
+        layerEnergy: number
       ): number => {
-        // phi va de 0 (centro superior) a PI (centro inferior) simétricamente en ambos lados
-        // Dado que -sin(angle) es idéntico para puntos simétricos respecto al eje Y vertical,
-        // garantizamos un espejo perfecto izquierda/derecha.
         const phi = Math.acos(Math.max(-1, Math.min(1, -Math.sin(angle))));
 
         // 1. Ala superior prominente con pico centrado en ~48° (0.84 rad)
@@ -132,27 +150,27 @@ export const AudioWaveSpectrum: React.FC<AudioWaveSpectrumProps> = ({
         // 2. Pérdida y pellizco en el centro superior (tiende a 0 cuando phi -> 0)
         wing *= Math.tanh(phi / 0.28);
 
-        // 3. Amortiguación lateral e inferior (muy poco visible, tal como en el video de referencia)
+        // 3. Amortiguación lateral e inferior
         const bottomSubtle =
           phi > Math.PI / 2 ? 0.08 * Math.pow(Math.sin(phi - Math.PI / 2), 2) : 0.0;
 
         const shapeProfile = wing + bottomSubtle;
 
-        // Amplitud ultra-reactiva que expande las alas al ritmo del bajo
-        const maxAmp = (2.0 * subtleBreath + 18.0 * bass) * layerScale * currentAmp;
+        const maxAmp =
+          (1.8 * subtleBreath + 18.5 * layerEnergy) * layerScale * currentAmp * scaleRatio;
         const delta = shapeProfile * maxAmp;
 
-        return BASE_RADIUS + baseOffset + delta;
+        return baseRadius + baseOffset * scaleRatio + delta;
       };
 
       // -------------------------------------------------------------------------
-      // CAPA 1: EXTERIOR (Color 2: waveOuter) - Capa envolvente más externa
+      // CAPA 1: EXTERIOR (Color 2: waveOuter) - Impulsada por transitorios de bajo
       // -------------------------------------------------------------------------
       const pointsLayer1: { x: number; y: number }[] = [];
       const baseOffset1 = 3.0;
       for (let i = 0; i < POINTS_COUNT; i++) {
         const angle = (i / POINTS_COUNT) * (Math.PI * 2);
-        const r = calculateWingRadius(angle, baseOffset1, 1.0);
+        const r = calculateWingRadius(angle, baseOffset1, 1.0, energyOuter);
         pointsLayer1.push({
           x: center + Math.cos(angle) * r,
           y: center + Math.sin(angle) * r,
@@ -163,19 +181,19 @@ export const AudioWaveSpectrum: React.FC<AudioWaveSpectrumProps> = ({
       ctx.fillStyle = palette.waveOuter;
       ctx.globalAlpha = Math.min(1.0, 0.92 * currentAmp);
       ctx.shadowColor = palette.waveOuter;
-      ctx.shadowBlur = (6 + 12 * bass) * currentAmp;
+      ctx.shadowBlur = (5 + 12 * energyOuter) * currentAmp;
       drawSmoothSpline(ctx, pointsLayer1);
       ctx.fill();
       ctx.restore();
 
       // -------------------------------------------------------------------------
-      // CAPA 2: INTERMEDIA (Color 3: waveMiddle) - Ceñida a la Capa 1 (~1.2px)
+      // CAPA 2: INTERMEDIA (Color 3: waveMiddle) - Combinación de bajos + medios
       // -------------------------------------------------------------------------
       const pointsLayer2: { x: number; y: number }[] = [];
       const baseOffset2 = 2.0;
       for (let i = 0; i < POINTS_COUNT; i++) {
         const angle = (i / POINTS_COUNT) * (Math.PI * 2);
-        const r = calculateWingRadius(angle, baseOffset2, 0.76);
+        const r = calculateWingRadius(angle, baseOffset2, 0.78, energyMiddle);
         pointsLayer2.push({
           x: center + Math.cos(angle) * r,
           y: center + Math.sin(angle) * r,
@@ -186,19 +204,19 @@ export const AudioWaveSpectrum: React.FC<AudioWaveSpectrumProps> = ({
       ctx.fillStyle = palette.waveMiddle;
       ctx.globalAlpha = Math.min(1.0, 0.96 * currentAmp);
       ctx.shadowColor = palette.waveMiddle;
-      ctx.shadowBlur = (4 + 8 * bass) * currentAmp;
+      ctx.shadowBlur = (4 + 8 * energyMiddle) * currentAmp;
       drawSmoothSpline(ctx, pointsLayer2);
       ctx.fill();
       ctx.restore();
 
       // -------------------------------------------------------------------------
-      // CAPA 3: INTERIOR (Color 4: waveInner) - Ceñida a la Capa 2 (~1.0px)
+      // CAPA 3: INTERIOR (Color 4: waveInner) - Combinación de medios + agudos
       // -------------------------------------------------------------------------
       const pointsLayer3: { x: number; y: number }[] = [];
       const baseOffset3 = 0.9;
       for (let i = 0; i < POINTS_COUNT; i++) {
         const angle = (i / POINTS_COUNT) * (Math.PI * 2);
-        const r = calculateWingRadius(angle, baseOffset3, 0.52);
+        const r = calculateWingRadius(angle, baseOffset3, 0.56, energyInner);
         pointsLayer3.push({
           x: center + Math.cos(angle) * r,
           y: center + Math.sin(angle) * r,
@@ -224,15 +242,15 @@ export const AudioWaveSpectrum: React.FC<AudioWaveSpectrumProps> = ({
         animFrameIdRef.current = null;
       }
     };
-  }, [isPlaying, palette]);
+  }, [isPlaying, palette, size]);
 
   return (
     <canvas
       ref={canvasRef}
       className="artwork-spectrum-canvas"
       style={{
-        width: `${CANVAS_SIZE}px`,
-        height: `${CANVAS_SIZE}px`,
+        width: `${canvasSize}px`,
+        height: `${canvasSize}px`,
       }}
     />
   );

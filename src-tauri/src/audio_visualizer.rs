@@ -21,6 +21,84 @@ impl Default for AudioBands {
     }
 }
 
+/// Normalizador adaptativo (AGC + detección de transitorios) por banda de frecuencia.
+/// Evita que canciones con bajos sostenidos o alto volumen saturen las ondas al máximo (1.0),
+/// resaltando los golpes reales del ritmo con ataque rápido y caída ágil.
+#[derive(Debug, Clone)]
+pub struct DynamicBandNormalizer {
+    rolling_avg: f32,
+    rolling_peak: f32,
+    smoothed: f32,
+    noise_floor: f32,
+    attack_rate: f32,
+    release_rate: f32,
+}
+
+impl DynamicBandNormalizer {
+    pub fn new(noise_floor: f32, attack_rate: f32, release_rate: f32) -> Self {
+        Self {
+            rolling_avg: 0.0,
+            rolling_peak: noise_floor * 3.0,
+            smoothed: 0.0,
+            noise_floor,
+            attack_rate,
+            release_rate,
+        }
+    }
+
+    /// Procesa un valor RMS crudo y devuelve una energía normalizada entre 0.0 y 1.0
+    pub fn process(&mut self, rms: f32) -> f32 {
+        if rms <= self.noise_floor {
+            self.rolling_avg *= 0.92;
+            self.rolling_peak = (self.rolling_peak * 0.992).max(self.noise_floor * 3.0);
+            self.smoothed *= 1.0 - self.release_rate;
+            if self.smoothed < 0.01 {
+                self.smoothed = 0.0;
+            }
+            return self.smoothed;
+        }
+
+        // Pico de referencia adaptativo (sube instantáneo, decae suavemente en ~2-3s)
+        if rms > self.rolling_peak {
+            self.rolling_peak = rms;
+        } else {
+            self.rolling_peak = (self.rolling_peak * 0.992).max(self.noise_floor * 3.0);
+        }
+
+        // Promedio móvil lento para detectar energía sostenida vs golpes transitorios
+        self.rolling_avg += (rms - self.rolling_avg) * 0.08;
+
+        // Nivel relativo al pico reciente de la pista
+        let norm_level = (rms / self.rolling_peak.max(self.noise_floor)).clamp(0.0, 1.0);
+
+        // Exceso transitorio respecto al promedio sostenido (resalta bombos y golpes reales)
+        let baseline = self.rolling_avg * 0.98;
+        let denom = (self.rolling_peak - baseline * 0.7).max(self.noise_floor);
+        let transient = ((rms - baseline) / denom).clamp(0.0, 1.0);
+
+        // Combinar nivel base moderado (26%) + pulso transitorio (85%)
+        let target = (norm_level * 0.26 + transient * 0.85).clamp(0.0, 1.0);
+
+        // Suavizado asimétrico: ataque rápido para golpes, decaimiento ágil para bajar entre beats
+        let rate = if target > self.smoothed {
+            self.attack_rate
+        } else {
+            self.release_rate
+        };
+        self.smoothed += (target - self.smoothed) * rate;
+        self.smoothed.clamp(0.0, 1.0)
+    }
+
+    pub fn decay_to_zero(&mut self) -> f32 {
+        self.rolling_avg *= 0.85;
+        self.smoothed *= 1.0 - self.release_rate;
+        if self.smoothed < 0.01 {
+            self.smoothed = 0.0;
+        }
+        self.smoothed
+    }
+}
+
 static IS_VISUALIZER_RUNNING: AtomicBool = AtomicBool::new(false);
 
 pub fn start_audio_visualizer(app_handle: AppHandle) {
@@ -57,8 +135,8 @@ pub fn start_audio_visualizer(app_handle: AppHandle) {
 #[cfg(target_os = "macos")]
 fn run_macos_visualizer_loop(app_handle: AppHandle) {
     use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
-    use std::sync::Arc;
     use std::sync::atomic::AtomicU32;
+    use std::sync::Arc;
 
     let bass_accum = Arc::new(AtomicU32::new(0));
     let mid_accum = Arc::new(AtomicU32::new(0));
@@ -88,39 +166,41 @@ fn run_macos_visualizer_loop(app_handle: AppHandle) {
         let err_fn = |err| eprintln!("audio stream error: {}", err);
 
         let stream = match config.sample_format() {
-            cpal::SampleFormat::F32 => device.build_input_stream(
-                &config.into(),
-                move |data: &[f32], _: &_| {
-                    let mut b_e = 0.0f32;
-                    let mut m_e = 0.0f32;
-                    let mut t_e = 0.0f32;
-                    let mut count = 0u32;
+            cpal::SampleFormat::F32 => device
+                .build_input_stream(
+                    &config.into(),
+                    move |data: &[f32], _: &_| {
+                        let mut b_e = 0.0f32;
+                        let mut m_e = 0.0f32;
+                        let mut t_e = 0.0f32;
+                        let mut count = 0u32;
 
-                    for frame in data.chunks(channels) {
-                        let sample: f32 = frame.iter().sum::<f32>() / (channels as f32);
-                        lp_bass += alpha_bass * (sample - lp_bass);
-                        lp_mid += alpha_mid * (sample - lp_mid);
+                        for frame in data.chunks(channels) {
+                            let sample: f32 = frame.iter().sum::<f32>() / (channels as f32);
+                            lp_bass += alpha_bass * (sample - lp_bass);
+                            lp_mid += alpha_mid * (sample - lp_mid);
 
-                        let bass_s = lp_bass;
-                        let mid_s = lp_mid - lp_bass;
-                        let treble_s = sample - lp_mid;
+                            let bass_s = lp_bass;
+                            let mid_s = lp_mid - lp_bass;
+                            let treble_s = sample - lp_mid;
 
-                        b_e += bass_s * bass_s;
-                        m_e += mid_s * mid_s;
-                        t_e += treble_s * treble_s;
-                        count += 1;
-                    }
+                            b_e += bass_s * bass_s;
+                            m_e += mid_s * mid_s;
+                            t_e += treble_s * treble_s;
+                            count += 1;
+                        }
 
-                    if count > 0 {
-                        b_acc.fetch_add((b_e * 1000.0) as u32, Ordering::Relaxed);
-                        m_acc.fetch_add((m_e * 1000.0) as u32, Ordering::Relaxed);
-                        t_acc.fetch_add((t_e * 1000.0) as u32, Ordering::Relaxed);
-                        c_acc.fetch_add(count, Ordering::Relaxed);
-                    }
-                },
-                err_fn,
-                None,
-            ).ok()?,
+                        if count > 0 {
+                            b_acc.fetch_add((b_e * 1000.0) as u32, Ordering::Relaxed);
+                            m_acc.fetch_add((m_e * 1000.0) as u32, Ordering::Relaxed);
+                            t_acc.fetch_add((t_e * 1000.0) as u32, Ordering::Relaxed);
+                            c_acc.fetch_add(count, Ordering::Relaxed);
+                        }
+                    },
+                    err_fn,
+                    None,
+                )
+                .ok()?,
             _ => return None,
         };
 
@@ -128,9 +208,9 @@ fn run_macos_visualizer_loop(app_handle: AppHandle) {
         Some(stream)
     })();
 
-    let mut smoothed_bass = 0.0f32;
-    let mut smoothed_mid = 0.0f32;
-    let mut smoothed_treble = 0.0f32;
+    let mut bass_norm = DynamicBandNormalizer::new(0.008, 0.78, 0.38);
+    let mut mid_norm = DynamicBandNormalizer::new(0.006, 0.72, 0.36);
+    let mut treble_norm = DynamicBandNormalizer::new(0.005, 0.72, 0.38);
 
     let mut last_emit = Instant::now();
     let emit_interval = Duration::from_millis(28); // ~35 Hz
@@ -144,54 +224,53 @@ fn run_macos_visualizer_loop(app_handle: AppHandle) {
         };
 
         let count = count_accum.swap(0, Ordering::Relaxed);
-        let (raw_bass, raw_mid, raw_treble) = if is_playing && count > 0 {
+        let (b_val, m_val, t_val) = if is_playing && count > 0 {
             let b_raw = bass_accum.swap(0, Ordering::Relaxed) as f32 / 1000.0;
             let m_raw = mid_accum.swap(0, Ordering::Relaxed) as f32 / 1000.0;
             let t_raw = treble_accum.swap(0, Ordering::Relaxed) as f32 / 1000.0;
 
             let count_f = count as f32;
-            let b = (b_raw / count_f).sqrt() * 14.0; // Ganancia ultra-reactiva para graves en Mac
-            let m = (m_raw / count_f).sqrt() * 5.0;
-            let t = (t_raw / count_f).sqrt() * 4.0;
+            let b_rms = (b_raw / count_f).sqrt();
+            let m_rms = (m_raw / count_f).sqrt();
+            let t_rms = (t_raw / count_f).sqrt();
 
-            // Si el micrófono capta audio real ambiental (altavoces de Mac)
-            if b > 0.02 || m > 0.02 {
-                (b.min(1.0), m.min(1.0), t.min(1.0))
+            // Si el dispositivo capta audio real
+            if b_rms > 0.004 || m_rms > 0.004 || t_rms > 0.004 {
+                (
+                    bass_norm.process(b_rms),
+                    mid_norm.process(m_rms),
+                    treble_norm.process(t_rms),
+                )
             } else {
-                // Si hay música pero el micro está silenciado o el usuario usa auriculares/AirPods
-                fallback_phase += 0.14;
+                // Fallback suave con caída real cuando usa auriculares/AirPods o micro silenciado
+                fallback_phase += 0.16;
                 if fallback_phase > std::f32::consts::PI * 2.0 {
                     fallback_phase -= std::f32::consts::PI * 2.0;
                 }
-                let beat = (fallback_phase.sin().powi(2) * 0.75 + (fallback_phase * 2.0).cos().abs() * 0.25).clamp(0.0, 1.0);
-                ((beat * 0.88).min(1.0), (beat * 0.60).min(1.0), 0.35)
+                let pulse = fallback_phase.sin().max(0.0).powi(3);
+                let mid_pulse = (fallback_phase * 1.5 + 0.7).sin().max(0.0).powi(2);
+                let treb_pulse = (fallback_phase * 2.3 + 1.4).sin().max(0.0).powi(2);
+                (pulse * 0.85, mid_pulse * 0.65, treb_pulse * 0.50)
             }
         } else if is_playing {
-            // Si no hay stream de audio activo (permiso de micrófono denegado/pendiente o error en dispositivo)
-            fallback_phase += 0.14;
+            fallback_phase += 0.16;
             if fallback_phase > std::f32::consts::PI * 2.0 {
                 fallback_phase -= std::f32::consts::PI * 2.0;
             }
-            let beat = (fallback_phase.sin().powi(2) * 0.75 + (fallback_phase * 2.0).cos().abs() * 0.25).clamp(0.0, 1.0);
-            ((beat * 0.88).min(1.0), (beat * 0.60).min(1.0), 0.35)
+            let pulse = fallback_phase.sin().max(0.0).powi(3);
+            let mid_pulse = (fallback_phase * 1.5 + 0.7).sin().max(0.0).powi(2);
+            let treb_pulse = (fallback_phase * 2.3 + 1.4).sin().max(0.0).powi(2);
+            (pulse * 0.85, mid_pulse * 0.65, treb_pulse * 0.50)
         } else {
-            (0.0, 0.0, 0.0)
+            (
+                bass_norm.decay_to_zero(),
+                mid_norm.decay_to_zero(),
+                treble_norm.decay_to_zero(),
+            )
         };
-
-        let b_rate = if raw_bass > smoothed_bass { 0.85 } else { 0.16 };
-        let m_rate = if raw_mid > smoothed_mid { 0.70 } else { 0.18 };
-        let t_rate = if raw_treble > smoothed_treble { 0.70 } else { 0.18 };
-
-        smoothed_bass += (raw_bass - smoothed_bass) * b_rate;
-        smoothed_mid += (raw_mid - smoothed_mid) * m_rate;
-        smoothed_treble += (raw_treble - smoothed_treble) * t_rate;
 
         if last_emit.elapsed() >= emit_interval {
             last_emit = Instant::now();
-
-            let b_val = if smoothed_bass < 0.008 { 0.0 } else { smoothed_bass.min(1.0) };
-            let m_val = if smoothed_mid < 0.015 { 0.0 } else { smoothed_mid };
-            let t_val = if smoothed_treble < 0.015 { 0.0 } else { smoothed_treble };
 
             let bands = AudioBands {
                 bass: (b_val * 100.0).round() / 100.0,
@@ -216,9 +295,9 @@ fn run_wasapi_loopback_loop(app_handle: AppHandle) {
         let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
     }
 
-    let mut smoothed_bass = 0.0f32;
-    let mut smoothed_mid = 0.0f32;
-    let mut smoothed_treble = 0.0f32;
+    let mut bass_norm = DynamicBandNormalizer::new(0.012, 0.78, 0.38);
+    let mut mid_norm = DynamicBandNormalizer::new(0.008, 0.72, 0.36);
+    let mut treble_norm = DynamicBandNormalizer::new(0.006, 0.72, 0.38);
 
     let mut last_emit = Instant::now();
     let emit_interval = Duration::from_millis(28); // ~35 Hz para un flujo IPC suave y ligero
@@ -356,45 +435,37 @@ fn run_wasapi_loopback_loop(app_handle: AppHandle) {
                         false
                     };
 
-                    // Calcular valores RMS con énfasis en la pegada del bajo (ganancia ultra-reactiva)
-                    let (raw_bass, raw_mid, raw_treble) = if samples_count > 0 {
+                    // Normalización dinámica AGC + transitorios para evitar saturación sostenida
+                    let (b_val, m_val, t_val) = if samples_count > 0 {
                         let count_f = samples_count as f32;
-                        let b = (bass_energy / count_f).sqrt() * 9.5;
-                        let m = (mid_energy / count_f).sqrt() * 4.0;
-                        let t = (treble_energy / count_f).sqrt() * 5.0;
-                        (b.min(1.0), m.min(1.0), t.min(1.0))
+                        let b_rms = (bass_energy / count_f).sqrt();
+                        let m_rms = (mid_energy / count_f).sqrt();
+                        let t_rms = (treble_energy / count_f).sqrt();
+                        (
+                            bass_norm.process(b_rms),
+                            mid_norm.process(m_rms),
+                            treble_norm.process(t_rms),
+                        )
                     } else if is_playing {
-                        fallback_phase += 0.14;
+                        fallback_phase += 0.16;
                         if fallback_phase > std::f32::consts::PI * 2.0 {
                             fallback_phase -= std::f32::consts::PI * 2.0;
                         }
-                        let beat = (fallback_phase.sin().powi(2) * 0.75 + (fallback_phase * 2.0).cos().abs() * 0.25).clamp(0.0, 1.0);
-                        ((beat * 0.88).min(1.0), (beat * 0.60).min(1.0), 0.35)
+                        let pulse = fallback_phase.sin().max(0.0).powi(3);
+                        let mid_pulse = (fallback_phase * 1.5 + 0.7).sin().max(0.0).powi(2);
+                        let treb_pulse = (fallback_phase * 2.3 + 1.4).sin().max(0.0).powi(2);
+                        (pulse * 0.85, mid_pulse * 0.65, treb_pulse * 0.50)
                     } else {
-                        (0.0, 0.0, 0.0)
+                        (
+                            bass_norm.decay_to_zero(),
+                            mid_norm.decay_to_zero(),
+                            treble_norm.decay_to_zero(),
+                        )
                     };
 
-                    // Suavizado envolvente (ataque ultra-rápido 0.85 para el bombo, caída elástica 0.16)
-                    let b_rate = if raw_bass > smoothed_bass { 0.85 } else { 0.16 };
-                    let m_rate = if raw_mid > smoothed_mid { 0.70 } else { 0.18 };
-                    let t_rate = if raw_treble > smoothed_treble { 0.70 } else { 0.18 };
-
-                    smoothed_bass += (raw_bass - smoothed_bass) * b_rate;
-                    smoothed_mid += (raw_mid - smoothed_mid) * m_rate;
-                    smoothed_treble += (raw_treble - smoothed_treble) * t_rate;
-
-                    // Emitir a ~35 Hz si hay cambio o actividad
+                    // Emitir a ~35 Hz
                     if last_emit.elapsed() >= emit_interval {
                         last_emit = Instant::now();
-
-                        // Curva de pegada no lineal para que el bombo se sienta físico y enérgico
-                        let b_val = if smoothed_bass < 0.008 {
-                            0.0
-                        } else {
-                            (smoothed_bass.powf(1.05) * 1.35).min(1.0)
-                        };
-                        let m_val = if smoothed_mid < 0.015 { 0.0 } else { smoothed_mid };
-                        let t_val = if smoothed_treble < 0.015 { 0.0 } else { smoothed_treble };
 
                         let bands = AudioBands {
                             bass: (b_val * 100.0).round() / 100.0,
@@ -419,5 +490,58 @@ fn run_wasapi_loopback_loop(app_handle: AppHandle) {
             // esperar 600ms antes de reintentar la conexión
             std::thread::sleep(Duration::from_millis(600));
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn silence_stays_at_zero() {
+        let mut norm = DynamicBandNormalizer::new(0.01, 0.78, 0.38);
+        for _ in 0..10 {
+            assert_eq!(norm.process(0.002), 0.0);
+        }
+    }
+
+    #[test]
+    fn sustained_loud_bass_does_not_pin_at_maximum() {
+        let mut norm = DynamicBandNormalizer::new(0.01, 0.78, 0.38);
+        let mut last = 0.0;
+        // Simular una pista con bajo continuo sostenido (0.35 RMS constante)
+        for _ in 0..60 {
+            last = norm.process(0.35);
+        }
+        // Con AGC + transitorios, una señal constante debe estabilizarse bien por debajo de 1.0
+        assert!(
+            last < 0.75,
+            "La señal sostenida no debe quedarse clavada en 1.0 (valor: {})",
+            last
+        );
+    }
+
+    #[test]
+    fn transient_kick_spikes_and_decays_quickly() {
+        let mut norm = DynamicBandNormalizer::new(0.01, 0.78, 0.38);
+        // Base moderada
+        for _ in 0..25 {
+            norm.process(0.10);
+        }
+        let before_kick = norm.process(0.10);
+        let on_kick = norm.process(0.45);
+        // Decaimiento tras 4 ticks de retorno a base
+        let mut after_kick = on_kick;
+        for _ in 0..4 {
+            after_kick = norm.process(0.10);
+        }
+
+        assert!(on_kick > before_kick + 0.30, "El golpe debe generar un pico claro");
+        assert!(
+            after_kick < on_kick - 0.25,
+            "Las ondas deben bajar rápidamente tras el golpe (pico: {}, después: {})",
+            on_kick,
+            after_kick
+        );
     }
 }

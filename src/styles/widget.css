@@ -51,6 +51,38 @@ body {
   cursor: grabbing;
 }
 
+/* Modo compacto (macOS Mini Reproductor con altura del Dock / Windows Embebido en Barra de Tareas) */
+body.compact-window-body #root {
+  padding: 0;
+}
+
+.audio-widget-card.is-compact {
+  width: 100%;
+  height: var(--widget-height, 58px);
+  border-radius: 14px;
+  padding: 4px 10px;
+  gap: 8px;
+}
+
+.audio-widget-card.is-compact .widget-content-section {
+  height: 100%;
+  justify-content: center;
+}
+
+.audio-widget-card.is-compact .widget-top-row {
+  align-items: center;
+}
+
+.audio-widget-card.is-embedded {
+  border-radius: 10px;
+  cursor: default;
+  background: linear-gradient(90deg, var(--accent-color, #21753B) 0%, rgba(28, 28, 32, 0.94) 38%, rgba(28, 28, 32, 0.94) 100%);
+}
+
+.audio-widget-card.is-embedded:active {
+  cursor: default;
+}
+
 /* Columna Izquierda: Carátula (52x52 px exactos de Figma con Wave Spectrum de audio detrás) */
 .widget-col-left {
   flex-shrink: 0;

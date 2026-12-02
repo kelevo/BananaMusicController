@@ -3,7 +3,9 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { AudioWidget } from "./components/AudioWidget";
 import { ContextMenu } from "./components/ContextMenu";
+import { SettingsWindow } from "./components/SettingsWindow";
 import { MediaState } from "./types/media";
+import { EffectiveSettingsPayload } from "./types/settings";
 
 import "./styles/widget.css";
 import "./styles/marquee.css";
@@ -20,7 +22,27 @@ const defaultMediaState: MediaState = {
 };
 
 export default function App() {
+  const isSettingsView =
+    new URLSearchParams(window.location.search).get("view") === "settings";
+
+  if (isSettingsView) {
+    return <SettingsWindow />;
+  }
+
+  return <MainPlayerApp />;
+}
+
+function MainPlayerApp() {
   const [media, setMedia] = useState<MediaState>(defaultMediaState);
+  const [effectiveSettings, setEffectiveSettings] = useState<{
+    isCompact: boolean;
+    isEmbedded: boolean;
+    targetHeight: number;
+  }>({
+    isCompact: false,
+    isEmbedded: false,
+    targetHeight: 70,
+  });
   const [contextMenu, setContextMenu] = useState<{
     visible: boolean;
     x: number;
@@ -30,6 +52,48 @@ export default function App() {
     x: 0,
     y: 0,
   });
+
+  useEffect(() => {
+    invoke<EffectiveSettingsPayload>("get_app_settings")
+      .then((payload) => {
+        if (payload) {
+          setEffectiveSettings({
+            isCompact: payload.isCompact,
+            isEmbedded: payload.isEmbedded,
+            targetHeight: payload.targetHeight,
+          });
+        }
+      })
+      .catch((err) => console.warn("Error leyendo configuración inicial:", err));
+
+    const unlistenSettingsPromise = listen<EffectiveSettingsPayload>(
+      "settings-changed",
+      (event) => {
+        if (event.payload) {
+          setEffectiveSettings({
+            isCompact: event.payload.isCompact,
+            isEmbedded: event.payload.isEmbedded,
+            targetHeight: event.payload.targetHeight,
+          });
+        }
+      }
+    );
+
+    return () => {
+      unlistenSettingsPromise.then((u) => u());
+    };
+  }, []);
+
+  useEffect(() => {
+    if (effectiveSettings.isCompact) {
+      document.body.classList.add("compact-window-body");
+    } else {
+      document.body.classList.remove("compact-window-body");
+    }
+    return () => {
+      document.body.classList.remove("compact-window-body");
+    };
+  }, [effectiveSettings.isCompact]);
 
   useEffect(() => {
     // 1. Cargar estado inicial desde Windows 11 GSMTC
@@ -130,9 +194,12 @@ export default function App() {
 
   return (
     <>
-      {/* Widget Reproductor Principal (Siempre dinámico, estilo píldora de Figma) */}
+      {/* Widget Reproductor Principal (Modo normal, mini macOS o embebido Windows) */}
       <AudioWidget
         media={media}
+        isCompact={effectiveSettings.isCompact}
+        isEmbedded={effectiveSettings.isEmbedded}
+        targetHeight={effectiveSettings.targetHeight}
         onLocalProgressTick={handleLocalProgressTick}
         onSeek={handleManualSeek}
         onTogglePlayPause={handleTogglePlayPause}
