@@ -19,4 +19,4 @@
 ## 4. Verificación Integral en Windows 11
 
 - [x] 4.1 Ejecutar `npm run build`, `cargo check --manifest-path src-tauri/Cargo.toml` y `cargo test --manifest-path src-tauri/Cargo.toml` confirmando cero errores y todas las pruebas en verde.
-- [ ] 4.2 Verificar manualmente en Windows 11 (`npm run dev:all`) que: (1) las ondas de audio animen al reproducir y descansen al pausar, (2) el modo embebido encaje limpiamente dentro de la barra de tareas superior en tamaño Pequeño junto al System Tray sin taparse al hacer clic, y (3) los botones Play/Pause, Siguiente, Anterior y Seek controlen de forma confiable Spotify y navegadores.
+- [x] 4.2 Verificar manualmente en Windows 11 (`npm run dev:all`) que: (1) las ondas de audio animen al reproducir y descansen al pausar, (2) el modo embebido encaje limpiamente dentro de la barra de tareas superior en tamaño Pequeño junto al System Tray sin taparse al hacer clic, y (3) los botones Play/Pause, Siguiente, Anterior y Seek controlen de forma confiable Spotify y navegadores.

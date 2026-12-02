@@ -41,6 +41,7 @@ pub fn compute_windows_embedded_geometry(
     rc_work: WinRect,
     taskbar_hwnd_rect: Option<WinRect>,
     tray_notify_rect: Option<WinRect>,
+    left_safe_x: Option<i32>,
     is_primary: bool,
     side: &str,
     scale: f64,
@@ -83,9 +84,7 @@ pub fn compute_windows_embedded_geometry(
     let width_phys = (WINDOWS_EMBEDDED_WIDTH * safe_scale).round() as i32;
     let margin_phys = (10.0 * safe_scale).round() as i32;
 
-    let x_phys = if side == "left" {
-        rc_monitor.left + margin_phys
-    } else if is_primary {
+    let right_anchor_x = if is_primary {
         if let Some(tray) = tray_notify_rect {
             let valid_tray = tray.right > tray.left
                 && tray.left > rc_monitor.left
@@ -103,6 +102,16 @@ pub fn compute_windows_embedded_geometry(
     } else {
         (rc_monitor.right - width_phys - (92.0 * safe_scale).round() as i32)
             .max(rc_monitor.left + margin_phys)
+    };
+
+    let x_phys = if side == "left" {
+        if let Some(safe_x) = left_safe_x {
+            safe_x.clamp(rc_monitor.left + margin_phys, right_anchor_x.max(rc_monitor.left + margin_phys))
+        } else {
+            rc_monitor.left + margin_phys
+        }
+    } else {
+        right_anchor_x
     };
 
     let logical_height = ((height_phys as f64) / safe_scale)
@@ -413,7 +422,7 @@ fn get_primary_tray_notify_rect() -> Option<Rect> {
 }
 
 #[cfg(target_os = "windows")]
-fn get_taskbar_rect_for_monitor(rc_monitor: Rect, is_primary: bool) -> Option<Rect> {
+fn get_taskbar_hwnd_and_rect_for_monitor(rc_monitor: Rect, is_primary: bool) -> Option<(isize, Rect)> {
     if is_primary {
         let tray_class = to_wide_null("Shell_TrayWnd");
         unsafe {
@@ -426,7 +435,7 @@ fn get_taskbar_rect_for_monitor(rc_monitor: Rect, is_primary: bool) -> Option<Re
                     bottom: 0,
                 };
                 if GetWindowRect(hwnd, &mut rect) != 0 && rect.right > rect.left && rect.bottom > rect.top {
-                    return Some(rect);
+                    return Some((hwnd, rect));
                 }
             }
         }
@@ -455,13 +464,101 @@ fn get_taskbar_rect_for_monitor(rc_monitor: Rect, is_primary: bool) -> Option<Re
                     && cy >= rc_monitor.top
                     && cy <= rc_monitor.bottom
                 {
-                    return Some(rect);
+                    return Some((hwnd, rect));
                 }
             }
             child_after = hwnd;
         }
     }
     None
+}
+
+/// Detecta mediante UI Automation dónde terminan los iconos de Inicio y aplicaciones en la barra
+/// de tareas para que, al anclar a la izquierda, el reproductor se coloque después de las apps
+/// sin taparlas (y si los iconos están centrados con espacio libre a la izquierda, usa el borde izquierdo).
+#[cfg(target_os = "windows")]
+fn detect_left_safe_x_after_taskbar_apps(
+    taskbar_hwnd: isize,
+    rc_monitor: Rect,
+    tray_notify_rect: Option<Rect>,
+    is_primary: bool,
+    scale: f64,
+) -> Option<i32> {
+    use windows::Win32::Foundation::HWND;
+    use windows::Win32::System::Com::{CoCreateInstance, CoInitializeEx, CLSCTX_ALL, COINIT_MULTITHREADED};
+    use windows::Win32::System::Variant::VARIANT;
+    use windows::Win32::UI::Accessibility::{
+        CUIAutomation, IUIAutomation, TreeScope_Descendants, UIA_ButtonControlTypeId,
+        UIA_ControlTypePropertyId,
+    };
+
+    let width_phys = (WINDOWS_EMBEDDED_WIDTH * scale).round() as i32;
+    let margin_phys = (10.0 * scale).round() as i32;
+    let right_limit_x = if is_primary {
+        tray_notify_rect
+            .filter(|t| t.right > t.left && t.left > rc_monitor.left)
+            .map(|t| t.left - margin_phys)
+            .unwrap_or(rc_monitor.right - (180.0 * scale).round() as i32)
+    } else {
+        rc_monitor.right - (100.0 * scale).round() as i32
+    };
+
+    unsafe {
+        let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
+        let uia: IUIAutomation = CoCreateInstance(&CUIAutomation, None, CLSCTX_ALL).ok()?;
+        let root = uia.ElementFromHandle(HWND(taskbar_hwnd as _)).ok()?;
+        let cond = uia
+            .CreatePropertyCondition(
+                UIA_ControlTypePropertyId,
+                &VARIANT::from(UIA_ButtonControlTypeId.0 as i32),
+            )
+            .ok()?;
+        let elems = root.FindAll(TreeScope_Descendants, &cond).ok()?;
+        let len = elems.Length().ok()?;
+
+        let mut min_left = i32::MAX;
+        let mut max_right = i32::MIN;
+        let mut found = false;
+
+        for i in 0..len {
+            if let Ok(el) = elems.GetElement(i) {
+                if let Ok(r) = el.CurrentBoundingRectangle() {
+                    let w = r.right - r.left;
+                    let h = r.bottom - r.top;
+                    if w <= 0 || h <= 0 {
+                        continue;
+                    }
+                    // Ignorar botones que pertenezcan al área de notificaciones/reloj derecho
+                    if r.left < rc_monitor.left - 4 || r.right >= right_limit_x {
+                        continue;
+                    }
+                    // Ignorar contenedores excesivamente anchos que abarquen casi toda la barra
+                    if w > (rc_monitor.right - rc_monitor.left) / 2 {
+                        continue;
+                    }
+                    found = true;
+                    if r.left < min_left {
+                        min_left = r.left;
+                    }
+                    if r.right > max_right {
+                        max_right = r.right;
+                    }
+                }
+            }
+        }
+
+        if !found {
+            return None;
+        }
+
+        // Si los iconos están centrados y hay espacio de sobra en el borde izquierdo, usar el extremo izquierdo
+        if min_left >= rc_monitor.left + width_phys + margin_phys * 2 {
+            return Some(rc_monitor.left + margin_phys);
+        }
+
+        // Si los iconos están alineados a la izquierda, colocar el reproductor justo después del último icono
+        Some(max_right + margin_phys)
+    }
 }
 
 #[cfg(target_os = "windows")]
@@ -529,9 +626,24 @@ fn resolve_windows_embedded_geometry(
         }
     }
 
-    let taskbar_rect = get_taskbar_rect_for_monitor(rc_monitor, is_primary);
+    let taskbar_info = get_taskbar_hwnd_and_rect_for_monitor(rc_monitor, is_primary);
+    let taskbar_rect = taskbar_info.map(|(_, r)| r);
     let tray_notify_rect = if is_primary {
         get_primary_tray_notify_rect()
+    } else {
+        None
+    };
+
+    let left_safe_x = if settings.windows_side == "left" {
+        taskbar_info.and_then(|(hwnd, _)| {
+            detect_left_safe_x_after_taskbar_apps(
+                hwnd,
+                rc_monitor,
+                tray_notify_rect,
+                is_primary,
+                scale,
+            )
+        })
     } else {
         None
     };
@@ -541,6 +653,7 @@ fn resolve_windows_embedded_geometry(
         rc_work,
         taskbar_rect,
         tray_notify_rect,
+        left_safe_x,
         is_primary,
         &settings.windows_side,
         scale,
@@ -876,6 +989,7 @@ mod tests {
             rc_work,
             None,
             Some(tray),
+            None,
             true,
             "right",
             1.0,
@@ -905,6 +1019,7 @@ mod tests {
         let g = compute_windows_embedded_geometry(
             rc_monitor,
             rc_work,
+            None,
             None,
             None,
             true,
@@ -944,11 +1059,48 @@ mod tests {
             rc_work,
             None,
             Some(bad_tray),
+            None,
             true,
             "right",
             1.0,
         );
 
         assert_eq!(g.x, 1920 - 196 - 170);
+    }
+
+    #[test]
+    fn embedded_geometry_left_side_respects_apps_end_x() {
+        let rc_monitor = WinRect {
+            left: 0,
+            top: 0,
+            right: 1920,
+            bottom: 1080,
+        };
+        let rc_work = WinRect {
+            left: 0,
+            top: 36,
+            right: 1920,
+            bottom: 1080,
+        };
+        let tray = WinRect {
+            left: 1680,
+            top: 0,
+            right: 1920,
+            bottom: 36,
+        };
+
+        let g = compute_windows_embedded_geometry(
+            rc_monitor,
+            rc_work,
+            None,
+            Some(tray),
+            Some(460),
+            true,
+            "left",
+            1.0,
+        );
+
+        assert_eq!(g.x, 460, "Debe colocarse después de los iconos de apps de la izquierda");
+        assert_eq!(g.y, 2);
     }
 }

@@ -156,7 +156,7 @@ export const SettingsWindow: React.FC = () => {
                     persistUpdate({ ...settings, windowsMode: "embedded" })
                   }
                 >
-                  Embebido en Barra de Tareas
+                  Barra de tareas
                 </button>
               </div>
               <p className="settings-hint">
