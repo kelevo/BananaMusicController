@@ -79,7 +79,7 @@ body.compact-window-body #root {
   border-radius: 0;
   cursor: default;
   background: transparent !important;
-  padding: 0 6px;
+  padding: 0 4px 0 14px;
   gap: 8px;
 }
 
@@ -108,7 +108,7 @@ body.compact-window-body #root {
 
 /* Ajuste condicional cuando la barra de tareas de Windows usa iconos pequeños (<= 40px) */
 .audio-widget-card.is-small-taskbar {
-  padding: 0 4px;
+  padding: 0 4px 0 14px;
   gap: 6px;
 }
 
@@ -137,19 +137,19 @@ body.compact-window-body #root {
 }
 
 .audio-widget-card.is-small-taskbar .playback-controls-group {
-  height: 22px;
+  height: 24px;
   gap: 2px;
 }
 
 .audio-widget-card.is-small-taskbar .control-action-btn.btn-prev,
 .audio-widget-card.is-small-taskbar .control-action-btn.btn-next {
-  width: 17px;
-  height: 17px;
+  width: 19px;
+  height: 19px;
 }
 
 .audio-widget-card.is-small-taskbar .control-action-btn.btn-play-pause {
-  width: 22px;
-  height: 22px;
+  width: 23px;
+  height: 23px;
 }
 
 /* Columna Izquierda: Carátula (52x52 px exactos de Figma con Wave Spectrum de audio detrás) */

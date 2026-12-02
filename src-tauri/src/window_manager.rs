@@ -14,6 +14,7 @@ pub const NORMAL_WINDOW_WIDTH: f64 = 330.0;
 pub const NORMAL_WINDOW_HEIGHT: f64 = 86.0;
 pub const NORMAL_CARD_HEIGHT: u32 = 70;
 pub const COMPACT_WINDOW_WIDTH: f64 = 276.0;
+pub const WINDOWS_EMBEDDED_WIDTH: f64 = 196.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(C)]
@@ -79,7 +80,7 @@ pub fn compute_windows_embedded_geometry(
     let height_phys = (bar_h - inset_v * 2).max((24.0 * safe_scale).round() as i32);
     let y_phys = bar_top + (bar_h - height_phys) / 2;
 
-    let width_phys = (COMPACT_WINDOW_WIDTH * safe_scale).round() as i32;
+    let width_phys = (WINDOWS_EMBEDDED_WIDTH * safe_scale).round() as i32;
     let margin_phys = (10.0 * safe_scale).round() as i32;
 
     let x_phys = if side == "left" {
@@ -194,6 +195,8 @@ const SWP_NOSIZE: u32 = 0x0001;
 const SWP_NOMOVE: u32 = 0x0002;
 #[cfg(target_os = "windows")]
 const SWP_NOACTIVATE: u32 = 0x0010;
+#[cfg(target_os = "windows")]
+const SWP_FRAMECHANGED: u32 = 0x0020;
 
 /// Asegura que la ventana no aparezca en la barra de tareas de Windows bajo ninguna circunstancia
 pub fn apply_toolwindow_style(window: &Window) {
@@ -571,19 +574,45 @@ fn apply_windows_embedded_layout(
 
     let geom = resolve_windows_embedded_geometry(app, settings)?;
 
-    win.set_size(tauri::Size::Physical(PhysicalSize {
-        width: geom.width,
-        height: geom.height,
-    }))
-    .map_err(|e| e.to_string())?;
-
-    win.set_position(tauri::Position::Physical(PhysicalPosition {
-        x: geom.x,
-        y: geom.y,
-    }))
-    .map_err(|e| e.to_string())?;
-
+    // 1. Mover primero al monitor destino y dimensionar atómicamente con SetWindowPos.
+    // Hacer dos pasadas atómicas evita que WM_DPICHANGED al cruzar monitores con distinto DPI
+    // deje temporalmente el tamaño desfasado hasta el siguiente repintado del escritorio.
     let raw_win = win.as_ref().window();
+    if let Ok(hwnd) = raw_win.hwnd() {
+        let hwnd_val = hwnd.0 as isize;
+        unsafe {
+            SetWindowPos(
+                hwnd_val,
+                HWND_TOPMOST,
+                geom.x,
+                geom.y,
+                geom.width as i32,
+                geom.height as i32,
+                SWP_NOACTIVATE | SWP_FRAMECHANGED,
+            );
+            SetWindowPos(
+                hwnd_val,
+                HWND_TOPMOST,
+                geom.x,
+                geom.y,
+                geom.width as i32,
+                geom.height as i32,
+                SWP_NOACTIVATE,
+            );
+        }
+    } else {
+        win.set_position(tauri::Position::Physical(PhysicalPosition {
+            x: geom.x,
+            y: geom.y,
+        }))
+        .map_err(|e| e.to_string())?;
+        win.set_size(tauri::Size::Physical(PhysicalSize {
+            width: geom.width,
+            height: geom.height,
+        }))
+        .map_err(|e| e.to_string())?;
+    }
+
     apply_toolwindow_style(&raw_win);
     reinforce_topmost_noactivate(&raw_win);
     WINDOWS_EMBEDDED_ACTIVE.store(true, Ordering::Relaxed);
@@ -855,7 +884,7 @@ mod tests {
         assert_eq!(g.y, 2, "Debe quedar dentro de la barra superior con inset de 2px");
         assert_eq!(g.height, 32, "Altura física debe ser 36 - 4 = 32px");
         assert_eq!(g.logical_height, 32);
-        assert_eq!(g.x, 1680 - 276 - 10, "Debe quedar justo a la izquierda del System Tray");
+        assert_eq!(g.x, 1680 - 196 - 10, "Debe quedar justo a la izquierda del System Tray");
     }
 
     #[test]
@@ -886,7 +915,7 @@ mod tests {
         assert_eq!(g.y, 1034);
         assert_eq!(g.height, 44);
         assert_eq!(g.logical_height, 44);
-        assert!(g.x < 1920 - 276);
+        assert!(g.x < 1920 - 196);
     }
 
     #[test]
@@ -920,6 +949,6 @@ mod tests {
             1.0,
         );
 
-        assert_eq!(g.x, 1920 - 276 - 170);
+        assert_eq!(g.x, 1920 - 196 - 170);
     }
 }
