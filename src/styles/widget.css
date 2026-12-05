@@ -51,6 +51,107 @@ body {
   cursor: grabbing;
 }
 
+/* Modo compacto (macOS Mini Reproductor con altura del Dock / Windows Embebido en Barra de Tareas) */
+body.compact-window-body #root {
+  padding: 0;
+}
+
+.audio-widget-card.is-compact {
+  width: 100%;
+  height: var(--widget-height, 58px);
+  border-radius: 14px;
+  padding: 4px 10px;
+  gap: 8px;
+}
+
+.audio-widget-card.is-compact .widget-content-section {
+  height: 100%;
+  justify-content: center;
+}
+
+.audio-widget-card.is-compact .widget-top-row {
+  align-items: center;
+}
+
+/* Modo embebido en barra de tareas de Windows: fondo transparente + iluminación de la carátula */
+.audio-widget-card.is-embedded {
+  height: 100%;
+  border-radius: 0;
+  cursor: default;
+  background: transparent !important;
+  padding: 0 4px 0 14px;
+  gap: 8px;
+}
+
+.audio-widget-card.is-embedded:active {
+  cursor: default;
+}
+
+.audio-widget-card.is-embedded .artwork-wrapper {
+  box-shadow: 0 0 12px 2px var(--accent-glow, rgba(33, 117, 59, 0.55));
+}
+
+.audio-widget-card.is-embedded .track-title-text,
+.audio-widget-card.is-embedded .track-artist-text {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+}
+
+.audio-widget-card.is-embedded .playback-controls-group {
+  background: transparent !important;
+  padding: 0 2px;
+  gap: 3px;
+}
+
+.audio-widget-card.is-embedded .control-action-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* Ajuste condicional cuando la barra de tareas de Windows usa iconos pequeños (<= 40px) */
+.audio-widget-card.is-small-taskbar {
+  padding: 0 4px 0 14px;
+  gap: 6px;
+}
+
+.audio-widget-card.is-small-taskbar .widget-top-row {
+  height: 100%;
+  gap: 4px;
+}
+
+.audio-widget-card.is-small-taskbar .track-info-container {
+  height: 100%;
+  gap: 1px;
+  justify-content: center;
+}
+
+.audio-widget-card.is-small-taskbar .track-title-text {
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.audio-widget-card.is-small-taskbar .track-artist-text {
+  font-size: 8px;
+  font-weight: 400;
+  line-height: 1.1;
+  opacity: 0.82;
+}
+
+.audio-widget-card.is-small-taskbar .playback-controls-group {
+  height: 24px;
+  gap: 2px;
+}
+
+.audio-widget-card.is-small-taskbar .control-action-btn.btn-prev,
+.audio-widget-card.is-small-taskbar .control-action-btn.btn-next {
+  width: 19px;
+  height: 19px;
+}
+
+.audio-widget-card.is-small-taskbar .control-action-btn.btn-play-pause {
+  width: 23px;
+  height: 23px;
+}
+
 /* Columna Izquierda: Carátula (52x52 px exactos de Figma con Wave Spectrum de audio detrás) */
 .widget-col-left {
   flex-shrink: 0;

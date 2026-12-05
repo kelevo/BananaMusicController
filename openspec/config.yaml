@@ -1,0 +1,22 @@
+schema: spec-driven
+
+context: |
+  Language: es
+  All artifacts must be written in es.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+  Proyecto: Banana Music Controller (widget multimedia flotante Always-on-Top).
+  Stack: Tauri v2 + Rust (backend) y React 19 + TypeScript + Vite (frontend).
+  Plataformas objetivo: macOS 12+ (Apple Silicon / Intel) y Windows 11/10 (x64).
+  Integraciones clave:
+  - macOS: AppleScript / pgrep para Spotify, Apple Music, Safari, Chrome y Edge; CoreAudio (cpal) para espectro de bajos; ActivationPolicy::Accessory + LSUIElement.
+  - Windows: WinRT GSMTC multi-sesión con prioridad estricta (Spotify > Apple Music > Navegadores > Otros); WASAPI Loopback; WS_EX_TOOLWINDOW.
+  - UI: Carátula circular edge-to-edge de 52px, espectro bilateral de 3 capas estilo After Effects, controles deshabilitados sin fuente activa.
+
+rules:
+  proposal:
+    - Redactar en español claro y conciso.
+    - Indicar explícitamente el impacto en macOS y Windows por separado.
+  specs:
+    - Mantener los encabezados estructurales de OpenSpec (## Purpose, ## Requirements, ### Requirement:, #### Scenario:) y las palabras normativas SHALL/MUST en inglés.
+    - Describir escenarios observables con WHEN y THEN.

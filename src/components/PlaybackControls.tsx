@@ -9,6 +9,7 @@ import iconSiguiente from "../assets/icons/icono_siguiente.svg";
 interface PlaybackControlsProps {
   status: PlaybackStatus;
   disabled?: boolean;
+  compact?: boolean;
   onPrevious: () => void;
   onTogglePlayPause: () => void;
   onNext: () => void;
@@ -17,10 +18,14 @@ interface PlaybackControlsProps {
 export const PlaybackControls: React.FC<PlaybackControlsProps> = ({
   status,
   disabled = false,
+  compact = false,
   onPrevious,
   onTogglePlayPause,
   onNext,
 }) => {
+  const skipIconSize = compact ? 16 : 22;
+  const playIconSize = compact ? 20 : 32;
+
   return (
     <div className="playback-controls-group">
       <button
@@ -36,8 +41,8 @@ export const PlaybackControls: React.FC<PlaybackControlsProps> = ({
         <img
           src={iconAnterior}
           alt="Anterior"
-          width={22}
-          height={22}
+          width={skipIconSize}
+          height={skipIconSize}
           draggable={false}
         />
       </button>
@@ -55,8 +60,8 @@ export const PlaybackControls: React.FC<PlaybackControlsProps> = ({
         <img
           src={status === "Playing" ? iconPause : iconPlay}
           alt={status === "Playing" ? "Pausar" : "Reproducir"}
-          width={32}
-          height={32}
+          width={playIconSize}
+          height={playIconSize}
           draggable={false}
         />
       </button>
@@ -74,8 +79,8 @@ export const PlaybackControls: React.FC<PlaybackControlsProps> = ({
         <img
           src={iconSiguiente}
           alt="Siguiente"
-          width={22}
-          height={22}
+          width={skipIconSize}
+          height={skipIconSize}
           draggable={false}
         />
       </button>

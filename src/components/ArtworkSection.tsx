@@ -17,6 +17,7 @@ interface ArtworkSectionProps {
   accentColor: string;
   title: string;
   isPlaying: boolean;
+  size?: number;
   onColorExtracted?: (color: string) => void;
   onPaletteExtracted?: (palette: FourColorPalette) => void;
 }
@@ -27,6 +28,7 @@ export const ArtworkSection: React.FC<ArtworkSectionProps> = ({
   accentColor,
   title,
   isPlaying,
+  size = 52,
   onColorExtracted,
   onPaletteExtracted,
 }) => {
@@ -176,15 +178,22 @@ export const ArtworkSection: React.FC<ArtworkSectionProps> = ({
   };
 
   return (
-    <div className="artwork-container">
+    <div
+      className="artwork-container"
+      style={{ width: `${size}px`, height: `${size}px` }}
+    >
       {/* Espectro Wave de Audio estratificado (3 capas, reactivas al bajo) situado por detrás de la carátula */}
-      <AudioWaveSpectrum isPlaying={isPlaying} palette={palette} />
+      <AudioWaveSpectrum isPlaying={isPlaying} palette={palette} size={size} />
 
-      {/* Carátula de 52x52 con efecto sutil de punch reactivo al bajo */}
+      {/* Carátula circular con efecto sutil de punch reactivo al bajo */}
       <div
         ref={wrapperRef}
         className="artwork-wrapper"
-        style={{ willChange: "transform" }}
+        style={{
+          width: `${size}px`,
+          height: `${size}px`,
+          willChange: "transform",
+        }}
       >
         {sourceApp !== "Safari" && hasValidThumbnail && thumbnailBase64 ? (
           <img

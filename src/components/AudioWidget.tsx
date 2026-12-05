@@ -11,6 +11,9 @@ import { useAudioProgress } from "../hooks/useAudioProgress";
 
 interface AudioWidgetProps {
   media: MediaState;
+  isCompact?: boolean;
+  isEmbedded?: boolean;
+  targetHeight?: number;
   onLocalProgressTick: (newPos: number) => void;
   onSeek: (newPos: number) => void;
   onTogglePlayPause: () => void;
@@ -38,6 +41,9 @@ function hexToRgba(hex: string, alpha: number): string {
 
 export const AudioWidget: React.FC<AudioWidgetProps> = ({
   media,
+  isCompact = false,
+  isEmbedded = false,
+  targetHeight = 70,
   onLocalProgressTick,
   onSeek,
   onTogglePlayPause,
@@ -61,8 +67,9 @@ export const AudioWidget: React.FC<AudioWidgetProps> = ({
     onUpdatePosition: onLocalProgressTick,
   });
 
-  // Arrastre de Ventana (Solo botón izquierdo y fuera de elementos interactivos)
+  // Arrastre de Ventana (Solo botón izquierdo, fuera de elementos interactivos y deshabilitado en modo embebido)
   const handleMouseDown = async (e: ReactMouseEvent<HTMLDivElement>) => {
+    if (isEmbedded) return;
     if (e.button === 0) {
       const target = e.target as HTMLElement;
       if (!target.closest(".interactive")) {
@@ -75,8 +82,9 @@ export const AudioWidget: React.FC<AudioWidgetProps> = ({
     }
   };
 
-  // Doble Clic para Snap Inferior Derecho en monitor activo
+  // Doble Clic para Snap Inferior Derecho en monitor activo (deshabilitado en modo embebido)
   const handleDoubleClick = async (e: ReactMouseEvent<HTMLDivElement>) => {
+    if (isEmbedded) return;
     const target = e.target as HTMLElement;
     if (!target.closest(".interactive")) {
       try {
@@ -88,25 +96,41 @@ export const AudioWidget: React.FC<AudioWidgetProps> = ({
   };
 
   const activeColor = extractedColor || media.accentColor || "#21753B";
+  const isSmallTaskbar = isEmbedded && targetHeight <= 40;
+  const artworkSize = isSmallTaskbar
+    ? Math.max(20, Math.min(26, targetHeight - 6))
+    : isCompact
+      ? Math.max(28, Math.min(48, targetHeight - 10))
+      : 52;
 
   const dynamicStyles = {
     "--accent-color": activeColor,
-    "--accent-glow": hexToRgba(activeColor, 0.45),
+    "--accent-glow": hexToRgba(activeColor, 0.55),
+    "--widget-height": `${targetHeight}px`,
   } as React.CSSProperties;
 
   const hasActiveMedia = Boolean(
     media.title || media.status === "Playing" || media.status === "Paused"
   );
 
+  const cardClassName = [
+    "audio-widget-card",
+    isCompact ? "is-compact" : "",
+    isEmbedded ? "is-embedded" : "",
+    isSmallTaskbar ? "is-small-taskbar" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
   return (
     <div
-      className="audio-widget-card"
+      className={cardClassName}
       style={dynamicStyles}
       onMouseDown={handleMouseDown}
       onDoubleClick={handleDoubleClick}
       onContextMenu={onContextMenu}
     >
-      {/* Columna Izquierda: Carátula (52x52) con Wave Spectrum de audio */}
+      {/* Columna Izquierda: Carátula circular con Wave Spectrum de audio */}
       <div className="widget-col-left">
         <ArtworkSection
           thumbnailBase64={media.thumbnailBase64}
@@ -114,6 +138,7 @@ export const AudioWidget: React.FC<AudioWidgetProps> = ({
           accentColor={activeColor}
           title={media.title}
           isPlaying={media.status === "Playing"}
+          size={artworkSize}
           onColorExtracted={(color) => {
             setExtractedColor(color);
             if (onColorExtracted) {
@@ -123,26 +148,29 @@ export const AudioWidget: React.FC<AudioWidgetProps> = ({
         />
       </div>
 
-      {/* Columna Derecha: Contenido (Fila superior: Título/Artista + Controles; Fila inferior: Tiempos y Progreso) */}
+      {/* Columna Derecha: Contenido (En modo compacto se omite la barra de progreso) */}
       <div className="widget-content-section">
         <div className="widget-top-row">
           <TrackInfoMarquee title={media.title} artist={media.artist} />
           <PlaybackControls
             status={media.status}
             disabled={!hasActiveMedia}
+            compact={isSmallTaskbar}
             onPrevious={onPrevious}
             onTogglePlayPause={onTogglePlayPause}
             onNext={onNext}
           />
         </div>
 
-        <div className="widget-bottom-row">
-          <ProgressBar
-            positionSeconds={media.positionSeconds}
-            durationSeconds={media.durationSeconds}
-            onSeek={onSeek}
-          />
-        </div>
+        {!isCompact && (
+          <div className="widget-bottom-row">
+            <ProgressBar
+              positionSeconds={media.positionSeconds}
+              durationSeconds={media.durationSeconds}
+              onSeek={onSeek}
+            />
+          </div>
+        )}
       </div>
     </div>
   );
