@@ -64,11 +64,37 @@ body.liquid-glass-window-body #root {
     90deg,
     var(--accent-glass, rgba(33, 117, 59, 0.34)) 0%,
     rgba(24, 24, 28, 0.14) 44%,
-    rgba(255, 255, 255, 0.05) 100%
+    rgba(255, 255, 255, 0.04) 100%
   );
-  border: 1px solid rgba(255, 255, 255, 0.28) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.12) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Borde especular oficial estilo Apple Liquid Glass (Figma LiquidGlass_stroke: 0% blanco -> 50% transparente -> 100% blanco) */
+.audio-widget-card.is-liquid-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.1px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(255, 255, 255, 0.28) 22%,
+    rgba(255, 255, 255, 0) 50%,
+    rgba(255, 255, 255, 0.24) 78%,
+    rgba(255, 255, 255, 0.88) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 10;
 }
 
 .audio-widget-card.is-liquid-glass .playback-controls-group {
@@ -83,8 +109,8 @@ body.liquid-glass-window-body #root {
   gap: 5px;
 }
 
-.audio-widget-card.is-compact.is-liquid-glass {
-  border-width: 0.6px !important;
+.audio-widget-card.is-compact.is-liquid-glass::before {
+  padding: 0.75px;
 }
 
 .audio-widget-card.is-compact .widget-top-row {
