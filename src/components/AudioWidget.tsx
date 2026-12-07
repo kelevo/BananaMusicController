@@ -13,6 +13,7 @@ interface AudioWidgetProps {
   media: MediaState;
   isCompact?: boolean;
   isEmbedded?: boolean;
+  isLiquidGlass?: boolean;
   targetHeight?: number;
   onLocalProgressTick: (newPos: number) => void;
   onSeek: (newPos: number) => void;
@@ -43,6 +44,7 @@ export const AudioWidget: React.FC<AudioWidgetProps> = ({
   media,
   isCompact = false,
   isEmbedded = false,
+  isLiquidGlass = false,
   targetHeight = 70,
   onLocalProgressTick,
   onSeek,
@@ -100,12 +102,13 @@ export const AudioWidget: React.FC<AudioWidgetProps> = ({
   const artworkSize = isSmallTaskbar
     ? Math.max(20, Math.min(26, targetHeight - 6))
     : isCompact
-      ? Math.max(28, Math.min(48, targetHeight - 10))
+      ? Math.max(24, Math.min(34, targetHeight - 12))
       : 52;
 
   const dynamicStyles = {
     "--accent-color": activeColor,
     "--accent-glow": hexToRgba(activeColor, 0.55),
+    "--accent-glass": hexToRgba(activeColor, 0.22),
     "--widget-height": `${targetHeight}px`,
   } as React.CSSProperties;
 
@@ -118,6 +121,7 @@ export const AudioWidget: React.FC<AudioWidgetProps> = ({
     isCompact ? "is-compact" : "",
     isEmbedded ? "is-embedded" : "",
     isSmallTaskbar ? "is-small-taskbar" : "",
+    isLiquidGlass ? "is-liquid-glass" : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -155,7 +159,7 @@ export const AudioWidget: React.FC<AudioWidgetProps> = ({
           <PlaybackControls
             status={media.status}
             disabled={!hasActiveMedia}
-            compact={isSmallTaskbar}
+            compact={isCompact || isSmallTaskbar}
             onPrevious={onPrevious}
             onTogglePlayPause={onTogglePlayPause}
             onNext={onNext}

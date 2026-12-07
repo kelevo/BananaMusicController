@@ -7,10 +7,13 @@ import {
   MonitorInfo,
   PlatformKind,
 } from "../types/settings";
+import logoCompletoBlanco from "../assets/branding/LogoCompletoBlanco.svg";
+import logoKelevo from "../assets/branding/LogoMinusOneKelevo.svg";
 import "../styles/settings.css";
 
 const defaultSettings: AppSettings = {
   macosMode: "normal",
+  macosStyle: "dark",
   windowsMode: "floating",
   windowsSide: "right",
   windowsMonitorId: "primary",
@@ -20,7 +23,6 @@ export const SettingsWindow: React.FC = () => {
   const [settings, setSettings] = useState<AppSettings>(defaultSettings);
   const [platform, setPlatform] = useState<PlatformKind>("macos");
   const [monitors, setMonitors] = useState<MonitorInfo[]>([]);
-  const [dockHeight, setDockHeight] = useState<number>(58);
   const [saving, setSaving] = useState<boolean>(false);
 
   const loadMonitors = async () => {
@@ -40,7 +42,6 @@ export const SettingsWindow: React.FC = () => {
         if (payload) {
           setSettings(payload.settings);
           setPlatform(payload.platform);
-          setDockHeight(payload.targetHeight);
           if (payload.platform === "windows") {
             loadMonitors();
           }
@@ -54,7 +55,6 @@ export const SettingsWindow: React.FC = () => {
         if (event.payload) {
           setSettings(event.payload.settings);
           setPlatform(event.payload.platform);
-          setDockHeight(event.payload.targetHeight);
         }
       }
     );
@@ -75,7 +75,6 @@ export const SettingsWindow: React.FC = () => {
       );
       if (effective) {
         setSettings(effective.settings);
-        setDockHeight(effective.targetHeight);
       }
     } catch (err) {
       console.error("Error guardando configuración:", err);
@@ -83,6 +82,98 @@ export const SettingsWindow: React.FC = () => {
       setSaving(false);
     }
   };
+
+  if (platform === "macos") {
+    return (
+      <div className="settings-macos-container">
+        <div className="settings-macos-titlebar" data-tauri-drag-region>
+          <span className="settings-macos-titlebar-text" data-tauri-drag-region>
+            Banana Music Controller
+          </span>
+        </div>
+
+        <header className="settings-macos-brand">
+          <img
+            src={logoCompletoBlanco}
+            alt="Banana Music Controller"
+            className="settings-macos-logo"
+            draggable={false}
+          />
+        </header>
+
+        <main className="settings-macos-content">
+          <section className="settings-macos-section">
+            <label className="settings-macos-label">Modo del reproductor</label>
+            <div className="settings-macos-pill">
+              <button
+                type="button"
+                className={`settings-macos-pill-btn ${
+                  settings.macosMode === "normal" ? "active" : ""
+                }`}
+                disabled={saving}
+                onClick={() =>
+                  persistUpdate({ ...settings, macosMode: "normal" })
+                }
+              >
+                Reproductor normal
+              </button>
+              <button
+                type="button"
+                className={`settings-macos-pill-btn ${
+                  settings.macosMode === "mini" ? "active" : ""
+                }`}
+                disabled={saving}
+                onClick={() =>
+                  persistUpdate({ ...settings, macosMode: "mini" })
+                }
+              >
+                Reproductor mini
+              </button>
+            </div>
+          </section>
+
+          <section className="settings-macos-section">
+            <label className="settings-macos-label">Estilo</label>
+            <div className="settings-macos-pill">
+              <button
+                type="button"
+                className={`settings-macos-pill-btn ${
+                  settings.macosStyle === "dark" ? "active" : ""
+                }`}
+                disabled={saving}
+                onClick={() =>
+                  persistUpdate({ ...settings, macosStyle: "dark" })
+                }
+              >
+                Dark
+              </button>
+              <button
+                type="button"
+                className={`settings-macos-pill-btn ${
+                  settings.macosStyle === "liquidglass" ? "active" : ""
+                }`}
+                disabled={saving}
+                onClick={() =>
+                  persistUpdate({ ...settings, macosStyle: "liquidglass" })
+                }
+              >
+                Liquidglass
+              </button>
+            </div>
+          </section>
+        </main>
+
+        <footer className="settings-macos-footer">
+          <img
+            src={logoKelevo}
+            alt="Kelevo Estudio"
+            className="settings-kelevo-logo"
+            draggable={false}
+          />
+        </footer>
+      </div>
+    );
+  }
 
   return (
     <div className="settings-container">
@@ -92,156 +183,112 @@ export const SettingsWindow: React.FC = () => {
       </header>
 
       <main className="settings-content">
-        {platform === "macos" && (
-          <section className="settings-section">
-            <label className="settings-label">Modo de reproductor</label>
-            <div className="settings-segmented">
-              <button
-                type="button"
-                className={`settings-seg-btn ${
-                  settings.macosMode === "normal" ? "active" : ""
-                }`}
-                disabled={saving}
-                onClick={() =>
-                  persistUpdate({ ...settings, macosMode: "normal" })
-                }
-              >
-                Reproductor Normal
-              </button>
-              <button
-                type="button"
-                className={`settings-seg-btn ${
-                  settings.macosMode === "mini" ? "active" : ""
-                }`}
-                disabled={saving}
-                onClick={() =>
-                  persistUpdate({ ...settings, macosMode: "mini" })
-                }
-              >
-                Mini Reproductor
-              </button>
-            </div>
-            <p className="settings-hint">
-              {settings.macosMode === "mini"
-                ? `Modo compacto adaptado automáticamente a la altura de tu Dock (${dockHeight} px), sin barra de progreso.`
-                : "Widget flotante estándar con barra de progreso, carátula animada y controles completos."}
-            </p>
-          </section>
-        )}
+        <section className="settings-section">
+          <label className="settings-label">Modo de reproductor</label>
+          <div className="settings-segmented">
+            <button
+              type="button"
+              className={`settings-seg-btn ${
+                settings.windowsMode === "floating" ? "active" : ""
+              }`}
+              disabled={saving}
+              onClick={() =>
+                persistUpdate({ ...settings, windowsMode: "floating" })
+              }
+            >
+              Flotante
+            </button>
+            <button
+              type="button"
+              className={`settings-seg-btn ${
+                settings.windowsMode === "embedded" ? "active" : ""
+              }`}
+              disabled={saving}
+              onClick={() =>
+                persistUpdate({ ...settings, windowsMode: "embedded" })
+              }
+            >
+              Embebido en Barra de Tareas
+            </button>
+          </div>
+          <p className="settings-hint">
+            {settings.windowsMode === "embedded"
+              ? "Integrado directamente en la barra de tareas sin barra de progreso."
+              : "Se puede mover libremente a cualquier parte de la pantalla."}
+          </p>
+        </section>
 
-        {platform === "windows" && (
+        {settings.windowsMode === "embedded" && (
           <>
             <section className="settings-section">
-              <label className="settings-label">Modo de reproductor</label>
+              <label className="settings-label">
+                Posición en la barra de tareas
+              </label>
               <div className="settings-segmented">
                 <button
                   type="button"
                   className={`settings-seg-btn ${
-                    settings.windowsMode === "floating" ? "active" : ""
+                    settings.windowsSide === "left" ? "active" : ""
                   }`}
                   disabled={saving}
                   onClick={() =>
-                    persistUpdate({ ...settings, windowsMode: "floating" })
+                    persistUpdate({ ...settings, windowsSide: "left" })
                   }
                 >
-                  Flotante
+                  Izquierda
                 </button>
                 <button
                   type="button"
                   className={`settings-seg-btn ${
-                    settings.windowsMode === "embedded" ? "active" : ""
+                    settings.windowsSide === "right" ? "active" : ""
                   }`}
                   disabled={saving}
                   onClick={() =>
-                    persistUpdate({ ...settings, windowsMode: "embedded" })
+                    persistUpdate({ ...settings, windowsSide: "right" })
                   }
                 >
-                  Barra de tareas
+                  Derecha
                 </button>
               </div>
-              <p className="settings-hint">
-                {settings.windowsMode === "embedded"
-                  ? "Integrado directamente en la barra de tareas sin barra de progreso."
-                  : "Se puede mover libremente a cualquier parte de la pantalla."}
-              </p>
             </section>
 
-            {settings.windowsMode === "embedded" && (
-              <>
-                <section className="settings-section">
-                  <label className="settings-label">
-                    Posición en la barra de tareas
-                  </label>
-                  <div className="settings-segmented">
-                    <button
-                      type="button"
-                      className={`settings-seg-btn ${
-                        settings.windowsSide === "left" ? "active" : ""
-                      }`}
-                      disabled={saving}
-                      onClick={() =>
-                        persistUpdate({ ...settings, windowsSide: "left" })
-                      }
-                    >
-                      Izquierda
-                    </button>
-                    <button
-                      type="button"
-                      className={`settings-seg-btn ${
-                        settings.windowsSide === "right" ? "active" : ""
-                      }`}
-                      disabled={saving}
-                      onClick={() =>
-                        persistUpdate({ ...settings, windowsSide: "right" })
-                      }
-                    >
-                      Derecha
-                    </button>
-                  </div>
-                </section>
-
-                <section className="settings-section">
-                  <div className="settings-label-row">
-                    <label
-                      htmlFor="monitor-select"
-                      className="settings-label"
-                    >
-                      Monitor
-                    </label>
-                    <button
-                      type="button"
-                      className="settings-refresh-btn"
-                      onClick={loadMonitors}
-                      title="Actualizar monitores"
-                    >
-                      Actualizar
-                    </button>
-                  </div>
-                  <select
-                    id="monitor-select"
-                    className="settings-select"
-                    value={settings.windowsMonitorId}
-                    disabled={saving}
-                    onChange={(e) =>
-                      persistUpdate({
-                        ...settings,
-                        windowsMonitorId: e.target.value,
-                      })
-                    }
-                  >
-                    {monitors.length === 0 ? (
-                      <option value="primary">Monitor Principal</option>
-                    ) : (
-                      monitors.map((m) => (
-                        <option key={m.id} value={m.id}>
-                          {m.name}
-                        </option>
-                      ))
-                    )}
-                  </select>
-                </section>
-              </>
-            )}
+            <section className="settings-section">
+              <div className="settings-label-row">
+                <label htmlFor="monitor-select" className="settings-label">
+                  Monitor
+                </label>
+                <button
+                  type="button"
+                  className="settings-refresh-btn"
+                  onClick={loadMonitors}
+                  title="Actualizar monitores"
+                >
+                  Actualizar
+                </button>
+              </div>
+              <select
+                id="monitor-select"
+                className="settings-select"
+                value={settings.windowsMonitorId}
+                disabled={saving}
+                onChange={(e) =>
+                  persistUpdate({
+                    ...settings,
+                    windowsMonitorId: e.target.value,
+                  })
+                }
+              >
+                {monitors.length === 0 ? (
+                  <option value="primary">Monitor Principal</option>
+                ) : (
+                  monitors.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.name}
+                    </option>
+                  ))
+                )}
+              </select>
+            </section>
           </>
         )}
       </main>

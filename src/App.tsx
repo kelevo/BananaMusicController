@@ -37,10 +37,12 @@ function MainPlayerApp() {
   const [effectiveSettings, setEffectiveSettings] = useState<{
     isCompact: boolean;
     isEmbedded: boolean;
+    isLiquidGlass: boolean;
     targetHeight: number;
   }>({
     isCompact: false,
     isEmbedded: false,
+    isLiquidGlass: false,
     targetHeight: 70,
   });
   const [contextMenu, setContextMenu] = useState<{
@@ -60,6 +62,7 @@ function MainPlayerApp() {
           setEffectiveSettings({
             isCompact: payload.isCompact,
             isEmbedded: payload.isEmbedded,
+            isLiquidGlass: payload.isLiquidGlass,
             targetHeight: payload.targetHeight,
           });
         }
@@ -73,6 +76,7 @@ function MainPlayerApp() {
           setEffectiveSettings({
             isCompact: event.payload.isCompact,
             isEmbedded: event.payload.isEmbedded,
+            isLiquidGlass: event.payload.isLiquidGlass,
             targetHeight: event.payload.targetHeight,
           });
         }
@@ -90,10 +94,16 @@ function MainPlayerApp() {
     } else {
       document.body.classList.remove("compact-window-body");
     }
+    if (effectiveSettings.isLiquidGlass) {
+      document.body.classList.add("liquid-glass-window-body");
+    } else {
+      document.body.classList.remove("liquid-glass-window-body");
+    }
     return () => {
       document.body.classList.remove("compact-window-body");
+      document.body.classList.remove("liquid-glass-window-body");
     };
-  }, [effectiveSettings.isCompact]);
+  }, [effectiveSettings.isCompact, effectiveSettings.isLiquidGlass]);
 
   useEffect(() => {
     // 1. Cargar estado inicial desde Windows 11 GSMTC
@@ -199,6 +209,7 @@ function MainPlayerApp() {
         media={media}
         isCompact={effectiveSettings.isCompact}
         isEmbedded={effectiveSettings.isEmbedded}
+        isLiquidGlass={effectiveSettings.isLiquidGlass}
         targetHeight={effectiveSettings.targetHeight}
         onLocalProgressTick={handleLocalProgressTick}
         onSeek={handleManualSeek}

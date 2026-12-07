@@ -10,6 +10,7 @@
     "frontendDist": "../dist"
   },
   "app": {
+    "macOSPrivateApi": true,
     "windows": [
       {
         "label": "main",
@@ -36,7 +37,22 @@
     "shortDescription": "Controlador multimedia flotante",
     "longDescription": "Banana Music Controller - Desarrollado por Patrick J. Hernandez",
     "macOS": {
-      "minimumSystemVersion": "12.0"
+      "minimumSystemVersion": "12.0",
+      "dmg": {
+        "background": "./icons/dmg-background.png",
+        "windowSize": {
+          "width": 600,
+          "height": 400
+        },
+        "applicationFolderPosition": {
+          "x": 150,
+          "y": 200
+        },
+        "appPosition": {
+          "x": 450,
+          "y": 200
+        }
+      }
     },
     "windows": {
       "nsis": {

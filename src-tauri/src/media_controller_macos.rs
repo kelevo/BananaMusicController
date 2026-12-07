@@ -311,12 +311,12 @@ fn fetch_from_safari() -> Option<MediaState> {
                 return pausedCandidate
             end if
 
-            -- 3. Fallback: Tomar el nombre de la pestaña activa de la ventana frontal
+            -- 3. Fallback: Tomar el nombre de la pestaña activa de la ventana frontal (excluyendo páginas vacías)
             try
                 set curTab to current tab of front window
                 set u to URL of curTab
                 set tt to name of curTab
-                if tt is not "" then
+                if tt is not "" and tt is not "Página principal" and tt is not "Start Page" and tt is not "Favoritos" and u is not "" then
                     return ("Safari§playing§" & tt & "§Safari§0§0§" & u)
                 end if
             end try
@@ -366,7 +366,7 @@ fn fetch_from_apple_music() -> Option<MediaState> {
     return "NONE"
     "#;
 
-    parse_applescript_output(script, MediaSourceApp::AppleMusic, "#FA243C")
+    parse_applescript_output(script, MediaSourceApp::AppleMusic, "#1A1A1A")
 }
 
 fn parse_browser_media_output(script: &str, default_app: MediaSourceApp) -> Option<MediaState> {

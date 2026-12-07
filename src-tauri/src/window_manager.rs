@@ -12,8 +12,11 @@ use tauri::PhysicalSize;
 
 pub const NORMAL_WINDOW_WIDTH: f64 = 330.0;
 pub const NORMAL_WINDOW_HEIGHT: f64 = 86.0;
+pub const NORMAL_CARD_WIDTH: f64 = 308.0;
 pub const NORMAL_CARD_HEIGHT: u32 = 70;
 pub const COMPACT_WINDOW_WIDTH: f64 = 276.0;
+pub const MACOS_MINI_WIDTH: f64 = 222.0;
+pub const MACOS_MINI_HEIGHT: u32 = 42;
 pub const WINDOWS_EMBEDDED_WIDTH: f64 = 196.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -737,42 +740,82 @@ fn apply_windows_embedded_layout(
     Ok(geom.logical_height)
 }
 
+/// Aplica o limpia el efecto nativo Liquid Glass de macOS (NSGlassEffectView con fallback a Vibrancy)
+#[cfg(target_os = "macos")]
+fn apply_macos_visual_style(win: &tauri::WebviewWindow, is_liquid_glass: bool, corner_radius: f64) {
+    use window_vibrancy::{
+        apply_liquid_glass, apply_vibrancy, clear_liquid_glass, clear_vibrancy, LiquidGlassOptions,
+        NSGlassEffectViewStyle, NSVisualEffectMaterial, NSVisualEffectState,
+    };
+
+    let _ = clear_liquid_glass(win);
+    let _ = clear_vibrancy(win);
+
+    if is_liquid_glass {
+        let options = LiquidGlassOptions::new(NSGlassEffectViewStyle::Regular)
+            .radius(corner_radius)
+            .opaque(false)
+            .interactive(false);
+
+        if apply_liquid_glass(win, options).is_err() {
+            let _ = apply_vibrancy(
+                win,
+                NSVisualEffectMaterial::HudWindow,
+                Some(NSVisualEffectState::Active),
+                Some(corner_radius),
+            );
+        }
+    }
+}
+
 /// Aplica el modo de ventana activo según la configuración y devuelve el payload efectivo para el frontend
 pub fn apply_window_mode(app: &AppHandle, settings: &AppSettings) -> EffectiveSettingsPayload {
     let platform = current_platform_name();
 
     #[cfg(target_os = "macos")]
     {
-        if settings.macos_mode == "mini" {
-            let dock_h = get_macos_dock_height();
-            if let Some(win) = app.get_webview_window("main") {
-                let _ = win.set_size(tauri::Size::Logical(LogicalSize {
-                    width: COMPACT_WINDOW_WIDTH,
-                    height: dock_h as f64,
-                }));
-            }
-            return EffectiveSettingsPayload {
-                settings: settings.clone(),
-                platform,
-                is_compact: true,
-                is_embedded: false,
-                target_height: dock_h,
-            };
+        let is_mini = settings.macos_mode == "mini";
+        let is_glass = settings.macos_style == "liquidglass";
+
+        let (win_w, win_h, target_h, corner_radius) = if is_mini {
+            (
+                MACOS_MINI_WIDTH,
+                MACOS_MINI_HEIGHT as f64,
+                MACOS_MINI_HEIGHT,
+                12.0,
+            )
+        } else if is_glass {
+            (
+                NORMAL_CARD_WIDTH,
+                NORMAL_CARD_HEIGHT as f64,
+                NORMAL_CARD_HEIGHT,
+                22.0,
+            )
         } else {
-            if let Some(win) = app.get_webview_window("main") {
-                let _ = win.set_size(tauri::Size::Logical(LogicalSize {
-                    width: NORMAL_WINDOW_WIDTH,
-                    height: NORMAL_WINDOW_HEIGHT,
-                }));
-            }
-            return EffectiveSettingsPayload {
-                settings: settings.clone(),
-                platform,
-                is_compact: false,
-                is_embedded: false,
-                target_height: NORMAL_CARD_HEIGHT,
-            };
+            (
+                NORMAL_WINDOW_WIDTH,
+                NORMAL_WINDOW_HEIGHT,
+                NORMAL_CARD_HEIGHT,
+                22.0,
+            )
+        };
+
+        if let Some(win) = app.get_webview_window("main") {
+            let _ = win.set_size(tauri::Size::Logical(LogicalSize {
+                width: win_w,
+                height: win_h,
+            }));
+            apply_macos_visual_style(&win, is_glass, corner_radius);
         }
+
+        return EffectiveSettingsPayload {
+            settings: settings.clone(),
+            platform,
+            is_compact: is_mini,
+            is_embedded: false,
+            is_liquid_glass: is_glass,
+            target_height: target_h,
+        };
     }
 
     #[cfg(target_os = "windows")]
@@ -784,6 +827,7 @@ pub fn apply_window_mode(app: &AppHandle, settings: &AppSettings) -> EffectiveSe
                 platform,
                 is_compact: true,
                 is_embedded: true,
+                is_liquid_glass: false,
                 target_height: h,
             };
         } else {
@@ -804,6 +848,7 @@ pub fn apply_window_mode(app: &AppHandle, settings: &AppSettings) -> EffectiveSe
                 platform,
                 is_compact: false,
                 is_embedded: false,
+                is_liquid_glass: false,
                 target_height: NORMAL_CARD_HEIGHT,
             };
         }
@@ -817,6 +862,7 @@ pub fn apply_window_mode(app: &AppHandle, settings: &AppSettings) -> EffectiveSe
             platform,
             is_compact: false,
             is_embedded: false,
+            is_liquid_glass: false,
             target_height: NORMAL_CARD_HEIGHT,
         }
     }
@@ -833,17 +879,29 @@ pub fn open_settings_window(app: AppHandle) -> Result<(), String> {
     }
 
     #[cfg(target_os = "macos")]
-    let (width, height) = (380.0, 250.0);
-    #[cfg(not(target_os = "macos"))]
-    let (width, height) = (420.0, 380.0);
+    let builder = WebviewWindowBuilder::new(
+        &app,
+        "settings",
+        WebviewUrl::App("index.html?view=settings".into()),
+    )
+    .title("Banana Music Controller")
+    .title_bar_style(tauri::TitleBarStyle::Overlay)
+    .hidden_title(true)
+    .inner_size(440.0, 420.0)
+    .resizable(false)
+    .minimizable(false)
+    .maximizable(false)
+    .center()
+    .always_on_top(true);
 
+    #[cfg(not(target_os = "macos"))]
     let builder = WebviewWindowBuilder::new(
         &app,
         "settings",
         WebviewUrl::App("index.html?view=settings".into()),
     )
     .title("Configuración — Banana Music Controller")
-    .inner_size(width, height)
+    .inner_size(420.0, 380.0)
     .resizable(false)
     .minimizable(false)
     .maximizable(false)
@@ -883,6 +941,7 @@ pub fn snap_to_bottom_right(window: Window) -> Result<(), String> {
         .ok_or_else(|| "No se encontró el monitor activo actual".to_string())?;
 
     let scale_factor = monitor.scale_factor();
+    #[cfg(not(target_os = "macos"))]
     let margin = (16.0 * scale_factor).round() as i32;
     let window_size = window.outer_size().map_err(|e| e.to_string())?;
     let window_w = window_size.width as i32;

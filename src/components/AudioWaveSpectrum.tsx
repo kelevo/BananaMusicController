@@ -84,16 +84,32 @@ export const AudioWaveSpectrum: React.FC<AudioWaveSpectrumProps> = ({
     const center = canvasSize / 2;
 
     const render = () => {
-      const targetAmp = isPlaying ? 1.0 : 0.0;
-      // Interpolación suave de amplitud (bloom al reproducir, contracción al pausar)
-      amplitudeRef.current += (targetAmp - amplitudeRef.current) * 0.12;
+      const hasAudioActivity =
+        isPlaying &&
+        (bandsRef.current.bass > 0.01 ||
+          bandsRef.current.mid > 0.01 ||
+          bandsRef.current.treble > 0.01 ||
+          smoothedBassRef.current > 0.01 ||
+          smoothedMidRef.current > 0.01 ||
+          smoothedTrebleRef.current > 0.01);
+
+      const targetAmp = hasAudioActivity ? 1.0 : 0.0;
+      // Interpolación suave de amplitud (bloom al reproducir con audio real, contracción total al pausar o en silencio)
+      amplitudeRef.current += (targetAmp - amplitudeRef.current) * 0.14;
       const currentAmp = amplitudeRef.current;
 
-      // Si está en pausa y la amplitud ya se replegó por completo, limpiar y pausar loop
-      if (!isPlaying && currentAmp < 0.005) {
+      // Si está en pausa o en silencio y la amplitud ya se replegó, limpiar y detener dibujo
+      if (!hasAudioActivity && currentAmp < 0.008) {
         amplitudeRef.current = 0;
+        smoothedBassRef.current = 0;
+        smoothedMidRef.current = 0;
+        smoothedTrebleRef.current = 0;
         ctx.clearRect(0, 0, canvasSize, canvasSize);
-        animFrameIdRef.current = null;
+        if (!isPlaying) {
+          animFrameIdRef.current = null;
+          return;
+        }
+        animFrameIdRef.current = requestAnimationFrame(render);
         return;
       }
 
@@ -122,11 +138,8 @@ export const AudioWaveSpectrum: React.FC<AudioWaveSpectrumProps> = ({
       const energyMiddle = Math.min(1, bass * 0.6 + mid * 0.45);
       const energyInner = Math.min(1, mid * 0.55 + treble * 0.5);
 
-      // Ritmo de tiempo suave para respiración sutil en silencio (sin rotación)
-      timeRef.current += 0.035;
-      const t = timeRef.current;
-      const subtleBreath =
-        energyOuter > 0.04 || energyMiddle > 0.04 ? 0.0 : 0.14 * Math.sin(t * 2.2);
+      // Sin respiración falsa en silencio: cuando no hay audio, la energía es 0
+      const subtleBreath = 0.0;
 
       // =========================================================================
       // ESPECTRO DE ONDAS INSPIRADO EN AFTER EFFECTS (SIMETRÍA BILATERAL LÍQUIDA):

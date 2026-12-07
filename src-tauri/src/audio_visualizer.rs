@@ -295,9 +295,9 @@ fn run_macos_visualizer_loop(app_handle: AppHandle) {
         Some(stream)
     })();
 
-    let mut bass_norm = DynamicBandNormalizer::new(0.008, 0.78, 0.38);
-    let mut mid_norm = DynamicBandNormalizer::new(0.006, 0.72, 0.36);
-    let mut treble_norm = DynamicBandNormalizer::new(0.005, 0.72, 0.38);
+    let mut bass_norm = DynamicBandNormalizer::new(0.0015, 0.78, 0.36);
+    let mut mid_norm = DynamicBandNormalizer::new(0.0012, 0.72, 0.34);
+    let mut treble_norm = DynamicBandNormalizer::new(0.0010, 0.72, 0.36);
 
     let mut last_emit = Instant::now();
     let emit_interval = Duration::from_millis(28); // ~35 Hz
@@ -321,23 +321,19 @@ fn run_macos_visualizer_loop(app_handle: AppHandle) {
             let m_rms = (m_raw / count_f).sqrt();
             let t_rms = (t_raw / count_f).sqrt();
 
-            // Si el dispositivo capta audio real
-            if b_rms > 0.004 || m_rms > 0.004 || t_rms > 0.004 {
+            // Si el dispositivo capta audio real, procesarlo; si hay silencio real, decaer a cero
+            if b_rms > 0.001 || m_rms > 0.001 || t_rms > 0.001 {
                 (
                     bass_norm.process(b_rms),
                     mid_norm.process(m_rms),
                     treble_norm.process(t_rms),
                 )
             } else {
-                // Fallback suave con caída real cuando usa auriculares/AirPods o micro silenciado
-                fallback_phase += 0.16;
-                if fallback_phase > std::f32::consts::PI * 2.0 {
-                    fallback_phase -= std::f32::consts::PI * 2.0;
-                }
-                let pulse = fallback_phase.sin().max(0.0).powi(3);
-                let mid_pulse = (fallback_phase * 1.5 + 0.7).sin().max(0.0).powi(2);
-                let treb_pulse = (fallback_phase * 2.3 + 1.4).sin().max(0.0).powi(2);
-                (pulse * 0.85, mid_pulse * 0.65, treb_pulse * 0.50)
+                (
+                    bass_norm.decay_to_zero(),
+                    mid_norm.decay_to_zero(),
+                    treble_norm.decay_to_zero(),
+                )
             }
         } else if is_playing {
             fallback_phase += 0.16;
