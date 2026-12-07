@@ -1,5 +1,5 @@
 body.settings-window-body {
-  background: #141417 !important;
+  background: #0f0f0f !important;
   color: #f4f4f5;
   overflow: hidden;
 }
@@ -9,9 +9,111 @@ body.settings-window-body #root {
   display: block;
   width: 100%;
   height: 100%;
-  background: #141417;
+  background: #0f0f0f;
 }
 
+/* =========================================================
+   Diseño Minimalista Exclusivo para macOS (#0F0F0F)
+   ========================================================= */
+.settings-macos-container {
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 26px 32px 22px 32px;
+  background: #0f0f0f;
+}
+
+.settings-macos-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 28px;
+}
+
+.settings-macos-logo {
+  width: 225px;
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+.settings-macos-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.settings-macos-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.settings-macos-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #ffffff;
+  letter-spacing: -0.01em;
+}
+
+.settings-macos-pill {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: transparent;
+}
+
+.settings-macos-pill-btn {
+  background: transparent;
+  color: #ffffff;
+  border: none;
+  border-radius: 9px;
+  padding: 9px 12px;
+  font-size: 13px;
+  font-weight: 400;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.settings-macos-pill-btn:hover:not(.active):not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.settings-macos-pill-btn.active {
+  background: #ffffff;
+  color: #0f0f0f;
+  font-weight: 500;
+}
+
+.settings-macos-pill-btn:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.settings-macos-footer {
+  margin-top: auto;
+  padding-top: 16px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.settings-kelevo-logo {
+  height: 17px;
+  width: auto;
+  display: block;
+  filter: brightness(0) invert(1);
+  opacity: 0.92;
+}
+
+/* =========================================================
+   Estilos de Configuración para Windows (sin cambios)
+   ========================================================= */
 .settings-container {
   width: 100%;
   height: 100vh;

@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="src/assets/branding/Demostracion.svg" alt="Banana Music Controller" width="100%" />
+</p>
+
 # Banana Music Controller 🍌🎵
 
 [![macOS](https://img.shields.io/badge/macOS-12%2B%20Compatible-000000?logo=apple&logoColor=white)](https://apple.com/macos)

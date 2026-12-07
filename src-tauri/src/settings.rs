@@ -10,6 +10,9 @@ pub struct AppSettings {
     /// Modo de reproductor en macOS: "normal" | "mini"
     #[serde(default = "default_macos_mode")]
     pub macos_mode: String,
+    /// Estilo visual en macOS: "dark" | "liquidglass"
+    #[serde(default = "default_macos_style")]
+    pub macos_style: String,
     /// Modo de reproductor en Windows: "floating" | "embedded"
     #[serde(default = "default_windows_mode")]
     pub windows_mode: String,
@@ -23,6 +26,10 @@ pub struct AppSettings {
 
 fn default_macos_mode() -> String {
     "normal".to_string()
+}
+
+fn default_macos_style() -> String {
+    "dark".to_string()
 }
 
 fn default_windows_mode() -> String {
@@ -41,6 +48,7 @@ impl Default for AppSettings {
     fn default() -> Self {
         Self {
             macos_mode: default_macos_mode(),
+            macos_style: default_macos_style(),
             windows_mode: default_windows_mode(),
             windows_side: default_windows_side(),
             windows_monitor_id: default_windows_monitor_id(),
@@ -53,6 +61,9 @@ impl AppSettings {
     pub fn sanitized(mut self) -> Self {
         if self.macos_mode != "normal" && self.macos_mode != "mini" {
             self.macos_mode = default_macos_mode();
+        }
+        if self.macos_style != "dark" && self.macos_style != "liquidglass" {
+            self.macos_style = default_macos_style();
         }
         if self.windows_mode != "floating" && self.windows_mode != "embedded" {
             self.windows_mode = default_windows_mode();
@@ -75,6 +86,7 @@ pub struct EffectiveSettingsPayload {
     pub platform: String,
     pub is_compact: bool,
     pub is_embedded: bool,
+    pub is_liquid_glass: bool,
     pub target_height: u32,
 }
 
@@ -147,6 +159,7 @@ mod tests {
     fn default_settings_values() {
         let s = AppSettings::default();
         assert_eq!(s.macos_mode, "normal");
+        assert_eq!(s.macos_style, "dark");
         assert_eq!(s.windows_mode, "floating");
         assert_eq!(s.windows_side, "right");
         assert_eq!(s.windows_monitor_id, "primary");
@@ -156,12 +169,14 @@ mod tests {
     fn serialize_and_deserialize_camel_case() {
         let original = AppSettings {
             macos_mode: "mini".to_string(),
+            macos_style: "liquidglass".to_string(),
             windows_mode: "embedded".to_string(),
             windows_side: "left".to_string(),
             windows_monitor_id: "monitor-1".to_string(),
         };
         let json = serde_json::to_string(&original).expect("serialize");
         assert!(json.contains("macosMode"));
+        assert!(json.contains("macosStyle"));
         assert!(json.contains("windowsMode"));
         assert!(json.contains("windowsSide"));
         assert!(json.contains("windowsMonitorId"));
@@ -174,6 +189,7 @@ mod tests {
     fn sanitize_invalid_values_falls_back_to_defaults() {
         let invalid = AppSettings {
             macos_mode: "invalid".to_string(),
+            macos_style: "glassy".to_string(),
             windows_mode: "unknown".to_string(),
             windows_side: "center".to_string(),
             windows_monitor_id: "   ".to_string(),
@@ -187,6 +203,7 @@ mod tests {
         let json = r#"{"macosMode": "mini"}"#;
         let parsed: AppSettings = serde_json::from_str(json).expect("partial deserialize");
         assert_eq!(parsed.macos_mode, "mini");
+        assert_eq!(parsed.macos_style, "dark");
         assert_eq!(parsed.windows_mode, "floating");
         assert_eq!(parsed.windows_side, "right");
         assert_eq!(parsed.windows_monitor_id, "primary");
