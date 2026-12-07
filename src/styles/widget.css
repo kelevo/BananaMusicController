@@ -62,9 +62,9 @@ body.liquid-glass-window-body #root {
   height: var(--widget-height, 70px);
   background: linear-gradient(
     90deg,
-    var(--accent-glass, rgba(33, 117, 59, 0.22)) 0%,
-    rgba(255, 255, 255, 0.1) 36%,
-    rgba(255, 255, 255, 0.1) 100%
+    var(--accent-glass, rgba(33, 117, 59, 0.12)) 0%,
+    rgba(255, 255, 255, 0.035) 34%,
+    rgba(255, 255, 255, 0.015) 100%
   );
   border: none !important;
   box-shadow: none !important;

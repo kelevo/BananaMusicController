@@ -11,9 +11,38 @@
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![OpenSpec](https://img.shields.io/badge/OpenSpec-Spec--Driven-7C3AED)](https://openspec.dev/)
+[![Figma](https://img.shields.io/badge/Figma-Diseño%20UI%2FUX-F24E1E?logo=figma&logoColor=white)](https://www.figma.com/design/6EtsPeLus2Z8ar69ERekLE/Banana-Music-Controller?node-id=0-1&t=ioVvL8rUS4zmPQxr-1)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Widget multimedia flotante, minimalista y siempre visible (*Always-on-Top*) compatible de forma nativa con **macOS** (12.0+) y **Windows 11**. Sincroniza y controla la reproducción multimedia global de tu sistema (Spotify, Apple Music, Google Chrome, YouTube, SoundCloud, VLC, etc.) con una estética adaptativa inspirada en píldora, carátula circular con punch elástico al ritmo del bombo y un espectro bilateral de ondas de audio reactivo en tiempo real estilo After Effects.
+
+---
+
+## 🎨 Diseño UI/UX y Vista Previa (macOS)
+
+Puedes explorar el sistema de diseño oficial (componentes, variantes **Dark / Liquid Glass**, Mini Reproductor e iconos) directamente en Figma:
+
+👉 **[Abrir diseño oficial en Figma — Banana Music Controller](https://www.figma.com/design/6EtsPeLus2Z8ar69ERekLE/Banana-Music-Controller?node-id=0-1&t=ioVvL8rUS4zmPQxr-1)**
+
+### Reproductor Normal y Mini (Dark vs. Liquid Glass)
+
+<p align="center">
+  <img src="./UIMacOS/MacOS.jpg" alt="Banana Music Controller macOS - Reproductor Normal y Mini en Dark y Liquid Glass" width="85%" />
+</p>
+
+### Ventana de Configuración (macOS)
+
+<p align="center">
+  <img src="./UIMacOS/ConfiguracionBananaMusicControllerMacOS.png" alt="Ventana de Configuración Minimalista para macOS" width="480" />
+</p>
+
+### Video de Demostración
+
+<p align="center">
+  <video src="./UIMacOS/Demo.mp4" controls width="100%"></video>
+</p>
+
+> 🎬 **¿No se reproduce incrustado en GitHub?** Puedes verlo directamente aquí: **[▶️ Ver Demo en video (`UIMacOS/Demo.mp4`)](./UIMacOS/Demo.mp4)**
 
 ---
 
