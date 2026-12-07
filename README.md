@@ -27,10 +27,10 @@ Widget multimedia flotante, minimalista y siempre visible (*Always-on-Top*) comp
     - **Prevención de auto-apertura:** No abre reproductores cerrados por cuenta propia.
     - **Bloqueo preventivo de controles:** Desactiva visualmente los botones de acción si no hay ninguna aplicación multimedia activa.
 - 🎨 **Estilos Visuales y Modos de Reproductor (macOS & Windows):**
-  - **Estilos en macOS:** Alterna en vivo entre el estilo **Dark** y el estilo translúcido **Liquid Glass** (manteniéndose siempre cristalino incluso cuando el widget no tiene foco), sin fondo en el contenedor de botones.
-  - **Mini Reproductor (macOS):** Modo ultra-compacto de altura fija (`42 px`) sin barra de progreso, conservando carátula circular animada, título/artista y controles esenciales.
+  - **Estilos en macOS (`Dark` y `Liquidglass`):** Alterna en vivo entre el estilo oscuro **Dark** y el estilo nativo **Liquid Glass** de macOS 26/27 (`NSGlassEffectView` con borde especular degradado `LiquidGlass_stroke`, tinte dinámico sutil de la carátula, contenedor de botones sin fondo y fallback automático a `NSVisualEffectView` en versiones previas de macOS).
+  - **Mini Reproductor (macOS):** Modo ultra-compacto de tamaño fijo (`222×42 px`) sin barra de progreso, conservando carátula circular animada, título/artista y controles compactos proporcionales en ambos estilos (`Dark` y `Liquidglass`).
   - **Embebido en Barra de Tareas (Windows 11/10):** Se integra directamente en la barra de tareas con posición izquierda o derecha y selector multi-monitor.
-  - **Ventana de Configuración Minimalista:** Accesible desde el icono de la barra de menús (macOS) o System Tray (Windows), con diseño `#0F0F0F` renovado en macOS y persistencia automática en `settings.json`.
+  - **Ventana de Configuración Minimalista:** Accesible desde el icono de la barra de menús (macOS) o System Tray (Windows). En macOS cuenta con diseño minimalista `#0F0F0F`, logotipo renovado de Banana Music Controller, selectores de Modo y Estilo, firma de **Kelevo Estudio** y persistencia automática en `settings.json`.
   - **Paleta Dinámica Adaptativa:** Extracción en tiempo real de 4 colores armónicos de la carátula (y paleta monocromática blanco y negro dedicada para Apple Music) para generar el degradado de fondo y las ondas.
 - 🟡 **Carátula Circular Edge-to-Edge con Efecto Punch:** Medallón circular centrado que pulsa elásticamente en GPU al compás de los bajos (*bass*). Los nuevos iconos oficiales (Safari, Apple Music, Spotify, Chrome) y carátulas de álbum llenan el 100% de la circunferencia sin bordes sobrantes.
 - 🌊 **Visualizador de Espectro Bilateral Dinámico (AGC + Multi-Banda):** Espectro de ondas de 3 capas concéntricas con simetría en espejo estilo After Effects:
@@ -57,9 +57,9 @@ Puedes descargar el instalador oficial o el ejecutable directo desde la sección
 
 ### macOS (Apple Silicon & Intel)
 1. **Instalador Oficial DMG (`banana-music-controller_0.1.0_aarch64.dmg`):**  
-   Abre la imagen de disco y arrastra la aplicación a tu carpeta de **Aplicaciones**.
+   Instalador personalizado con diseño minimalista `#0F0F0F` de **Kelevo Estudio**: abre la imagen de disco y arrastra el nuevo icono oficial de **Banana Music Controller** hacia tu carpeta de **Aplicaciones**.
 2. **Aplicación directa (`banana-music-controller.app`):**  
-   Ejecutable directo empaquetado para macOS 12.0+.
+   Ejecutable directo empaquetado para macOS 12.0+ (Liquid Glass nativo en macOS 26/27+).
 
 ### Windows 11
 1. **Instalador Oficial (`banana-music-controller_0.1.0_x64-setup.exe`):**  
@@ -75,9 +75,10 @@ Puedes descargar el instalador oficial o el ejecutable directo desde la sección
 |---|---|
 | **Mover widget** | Clic izquierdo sostenido y arrastrar (fuera de botones) |
 | **Alinear a la esquina** | Doble clic sobre el widget |
-| **Menú contextual** | Clic derecho sobre el widget (Cerrar / Alinear) |
+| **Menú contextual** | Clic derecho sobre el widget (Configuración / Alinear / Cerrar) |
+| **Configuración** | Clic derecho en el icono de la Barra de Menús / System Tray → `Configuración` |
 | **Controles de música** | Play / Pause, Canción anterior, Canción siguiente |
-| **Buscar posición (Seek)** | Clic o arrastre en la barra de progreso |
+| **Buscar posición (Seek)** | Clic o arrastre en la barra de progreso (modo Normal) |
 | **System Tray / Menú Bar** | Clic izquierdo alterna visibilidad / Clic derecho abre menú de control |
 
 ---
@@ -123,7 +124,7 @@ Puedes descargar el instalador oficial o el ejecutable directo desde la sección
 Este proyecto utiliza **[OpenSpec](https://openspec.dev/)** como fuente de verdad para documentar el comportamiento actual del sistema y planificar nuevos cambios antes de escribir código.
 
 ### Estructura de `openspec/`
-- `openspec/specs/`: Especificaciones vivas por capacidad (`cross-platform-support`, `tray-only-and-audio-visualizer`), incluyendo el respaldo histórico de las especificaciones previas.
+- `openspec/specs/`: Especificaciones vivas por capacidad (`cross-platform-support`, `tray-only-and-audio-visualizer`, `macos-dock-mini-player`, `windows-taskbar-embedded-player`, `settings-window-and-tray-config`), incluyendo el respaldo histórico de las especificaciones previas.
 - `openspec/changes/`: Propuestas, diseños, tareas y *delta specs* de los cambios en curso (con `archive/` para cambios finalizados).
 - `openspec/config.yaml`: Configuración del esquema `spec-driven`, idioma y contexto técnico del proyecto.
 - `.agents/skills/` y `.agents/workflows/`: Las **12 skills y workflows completos** de OpenSpec configurados para Antigravity (`/opsx:explore`, `/opsx:propose`, `/opsx:new`, `/opsx:continue`, `/opsx:ff`, `/opsx:apply`, `/opsx:update`, `/opsx:verify`, `/opsx:sync`, `/opsx:archive`, `/opsx:bulk-archive`, `/opsx:onboard`).
@@ -155,18 +156,19 @@ Banana-Music-Controller/
 │   └── changes/                    # Propuestas activas y archive/
 ├── public/                         # Favicon e iconos web públicos
 ├── src/                            # Frontend en React 19 + TypeScript
-│   ├── assets/                     # Iconos SVG y logos oficiales de la marca
-│   ├── components/                 # AudioWidget, AudioWaveSpectrum, ArtworkSection...
+│   ├── assets/                     # Branding (Demostracion.svg, logos Kelevo/Banana) e iconos oficiales
+│   ├── components/                 # AudioWidget, AudioWaveSpectrum, ArtworkSection, SettingsWindow...
 │   ├── hooks/                      # useAudioProgress, useMarquee...
-│   ├── styles/                     # Estilos visuales del widget y animaciones CSS
+│   ├── styles/                     # Estilos del widget (Dark / Liquid Glass / Mini) y configuración
 │   └── utils/                      # Extractor cromático de paletas de carátulas
 ├── src-tauri/                      # Backend en Rust (Tauri v2)
-│   ├── icons/                      # Variantes nativas de iconos (.icns, .ico, .png, tray)
+│   ├── icons/                      # Iconos oficiales (.icns, .ico, tray@2x, dmg-background.png)
 │   ├── src/
-│   │   ├── audio_visualizer.rs     # Captura de audio loopback (CoreAudio en macOS / WASAPI en Windows)
+│   │   ├── audio_visualizer.rs     # Captura loopback + AGC/transitorios (CoreAudio / WASAPI)
 │   │   ├── media_controller.rs     # Coordinador multimedia desacoplado (GSMTC y jerarquía de sesiones)
 │   │   ├── media_controller_macos.rs # Integración con Spotify, Apple Music, Safari y Chrome en macOS
-│   │   ├── window_manager.rs       # Snap a la esquina adaptativo y menús nativos
+│   │   ├── settings.rs             # Persistencia de preferencias en settings.json
+│   │   ├── window_manager.rs       # Liquid Glass (NSGlassEffectView), Mini macOS, Embebido Windows y Snap
 │   │   └── lib.rs                  # Setup de Tauri, System Tray y manejadores IPC
 │   ├── Info.plist                  # Configuración macOS (LSUIElement para modo sin Dock)
 │   ├── Cargo.toml
@@ -180,7 +182,7 @@ Banana-Music-Controller/
 ## 👤 Créditos y Autoría
 
 - **Desarrollador Principal:** [Patrick J. Hernandez](https://github.com/kelevo)
-- **Diseño & Concepto:** Banana Music Controller Team
+- **Diseño & Estudio:** Kelevo Estudio — Banana Music Controller
 
 ---
 
