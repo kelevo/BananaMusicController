@@ -108,7 +108,7 @@ export const AudioWidget: React.FC<AudioWidgetProps> = ({
   const dynamicStyles = {
     "--accent-color": activeColor,
     "--accent-glow": hexToRgba(activeColor, 0.55),
-    "--accent-glass": hexToRgba(activeColor, 0.34),
+    "--accent-glass": hexToRgba(activeColor, 0.22),
     "--widget-height": `${targetHeight}px`,
   } as React.CSSProperties;
 

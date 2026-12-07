@@ -752,10 +752,10 @@ fn apply_macos_visual_style(win: &tauri::WebviewWindow, is_liquid_glass: bool, c
     let _ = clear_vibrancy(win);
 
     if is_liquid_glass {
-        let options = LiquidGlassOptions::new(NSGlassEffectViewStyle::Clear)
+        let options = LiquidGlassOptions::new(NSGlassEffectViewStyle::Regular)
             .radius(corner_radius)
             .opaque(false)
-            .interactive(true);
+            .interactive(false);
 
         if apply_liquid_glass(win, options).is_err() {
             let _ = apply_vibrancy(
