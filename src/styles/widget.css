@@ -34,7 +34,7 @@ body {
   width: 308px;
   height: 70px;
   background: linear-gradient(90deg, var(--accent-color, #21753B) 0%, #212121 32%, #212121 71%, #212121 100%);
-  border-radius: 18px;
+  border-radius: 22px;
   border: none !important;
   box-shadow: none !important;
   display: flex;
@@ -78,9 +78,13 @@ body.liquid-glass-window-body #root {
 .audio-widget-card.is-compact {
   width: 100%;
   height: var(--widget-height, 42px);
-  border-radius: 6px;
-  padding: 3px 8px;
-  gap: 6px;
+  border-radius: 12px;
+  padding: 2px 6px;
+  gap: 5px;
+}
+
+.audio-widget-card.is-compact.is-liquid-glass {
+  border-width: 0.6px !important;
 }
 
 .audio-widget-card.is-compact .widget-top-row {

@@ -77,6 +77,7 @@ impl Default for MediaState {
     }
 }
 
+#[cfg(target_os = "windows")]
 #[derive(Clone)]
 struct CachedTrackInfo {
     track_key: String,
@@ -86,6 +87,7 @@ struct CachedTrackInfo {
 
 static CURRENT_MEDIA_STATE: StdMutex<Option<MediaState>> = StdMutex::new(None);
 static LAST_EMITTED_STATE: StdMutex<Option<MediaState>> = StdMutex::new(None);
+#[cfg(target_os = "windows")]
 static TRACK_CACHE: StdMutex<Option<CachedTrackInfo>> = StdMutex::new(None);
 static RETRY_TRACK: StdMutex<Option<(String, u32)>> = StdMutex::new(None);
 static IS_QUERYING: AtomicBool = AtomicBool::new(false);
@@ -132,7 +134,7 @@ pub fn run_gsmtc_seek_cli(seconds: f64) {
     std::process::exit(0);
 }
 
-fn perform_gsmtc_seek(seconds: f64) {
+fn perform_gsmtc_seek(#[allow(unused_variables)] seconds: f64) {
     #[cfg(target_os = "windows")]
     {
         const RO_INIT_MULTITHREADED: i32 = 1;

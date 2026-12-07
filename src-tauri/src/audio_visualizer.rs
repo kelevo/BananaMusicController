@@ -295,9 +295,9 @@ fn run_macos_visualizer_loop(app_handle: AppHandle) {
         Some(stream)
     })();
 
-    let mut bass_norm = DynamicBandNormalizer::new(0.008, 0.78, 0.38);
-    let mut mid_norm = DynamicBandNormalizer::new(0.006, 0.72, 0.36);
-    let mut treble_norm = DynamicBandNormalizer::new(0.005, 0.72, 0.38);
+    let mut bass_norm = DynamicBandNormalizer::new(0.0015, 0.78, 0.36);
+    let mut mid_norm = DynamicBandNormalizer::new(0.0012, 0.72, 0.34);
+    let mut treble_norm = DynamicBandNormalizer::new(0.0010, 0.72, 0.36);
 
     let mut last_emit = Instant::now();
     let emit_interval = Duration::from_millis(28); // ~35 Hz
@@ -322,7 +322,7 @@ fn run_macos_visualizer_loop(app_handle: AppHandle) {
             let t_rms = (t_raw / count_f).sqrt();
 
             // Si el dispositivo capta audio real, procesarlo; si hay silencio real, decaer a cero
-            if b_rms > 0.004 || m_rms > 0.004 || t_rms > 0.004 {
+            if b_rms > 0.001 || m_rms > 0.001 || t_rms > 0.001 {
                 (
                     bass_norm.process(b_rms),
                     mid_norm.process(m_rms),

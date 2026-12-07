@@ -782,21 +782,21 @@ pub fn apply_window_mode(app: &AppHandle, settings: &AppSettings) -> EffectiveSe
                 MACOS_MINI_WIDTH,
                 MACOS_MINI_HEIGHT as f64,
                 MACOS_MINI_HEIGHT,
-                6.0,
+                12.0,
             )
         } else if is_glass {
             (
                 NORMAL_CARD_WIDTH,
                 NORMAL_CARD_HEIGHT as f64,
                 NORMAL_CARD_HEIGHT,
-                18.0,
+                22.0,
             )
         } else {
             (
                 NORMAL_WINDOW_WIDTH,
                 NORMAL_WINDOW_HEIGHT,
                 NORMAL_CARD_HEIGHT,
-                18.0,
+                22.0,
             )
         };
 
