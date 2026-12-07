@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="src/assets/branding/Demostracion.svg" alt="Banana Music Controller" width="100%" />
+  <img src="./src/assets/branding/Demostracion.png" alt="Banana Music Controller" width="100%" />
 </p>
 
 # Banana Music Controller 🍌🎵
