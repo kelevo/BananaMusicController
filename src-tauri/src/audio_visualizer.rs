@@ -321,7 +321,7 @@ fn run_macos_visualizer_loop(app_handle: AppHandle) {
             let m_rms = (m_raw / count_f).sqrt();
             let t_rms = (t_raw / count_f).sqrt();
 
-            // Si el dispositivo capta audio real
+            // Si el dispositivo capta audio real, procesarlo; si hay silencio real, decaer a cero
             if b_rms > 0.004 || m_rms > 0.004 || t_rms > 0.004 {
                 (
                     bass_norm.process(b_rms),
@@ -329,15 +329,11 @@ fn run_macos_visualizer_loop(app_handle: AppHandle) {
                     treble_norm.process(t_rms),
                 )
             } else {
-                // Fallback suave con caída real cuando usa auriculares/AirPods o micro silenciado
-                fallback_phase += 0.16;
-                if fallback_phase > std::f32::consts::PI * 2.0 {
-                    fallback_phase -= std::f32::consts::PI * 2.0;
-                }
-                let pulse = fallback_phase.sin().max(0.0).powi(3);
-                let mid_pulse = (fallback_phase * 1.5 + 0.7).sin().max(0.0).powi(2);
-                let treb_pulse = (fallback_phase * 2.3 + 1.4).sin().max(0.0).powi(2);
-                (pulse * 0.85, mid_pulse * 0.65, treb_pulse * 0.50)
+                (
+                    bass_norm.decay_to_zero(),
+                    mid_norm.decay_to_zero(),
+                    treble_norm.decay_to_zero(),
+                )
             }
         } else if is_playing {
             fallback_phase += 0.16;

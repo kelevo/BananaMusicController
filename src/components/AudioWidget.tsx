@@ -102,7 +102,7 @@ export const AudioWidget: React.FC<AudioWidgetProps> = ({
   const artworkSize = isSmallTaskbar
     ? Math.max(20, Math.min(26, targetHeight - 6))
     : isCompact
-      ? Math.max(28, Math.min(44, targetHeight - 12))
+      ? Math.max(24, Math.min(34, targetHeight - 12))
       : 52;
 
   const dynamicStyles = {
@@ -159,7 +159,7 @@ export const AudioWidget: React.FC<AudioWidgetProps> = ({
           <PlaybackControls
             status={media.status}
             disabled={!hasActiveMedia}
-            compact={isSmallTaskbar}
+            compact={isCompact || isSmallTaskbar}
             onPrevious={onPrevious}
             onTogglePlayPause={onTogglePlayPause}
             onNext={onNext}

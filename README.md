@@ -26,12 +26,17 @@ Widget multimedia flotante, minimalista y siempre visible (*Always-on-Top*) comp
     - Si varias apps reproducen audio al mismo tiempo, prioriza automáticamente: **Spotify > Apple Music > Navegadores web (Safari, Chrome, Edge) > Otros reproductores**.
     - **Prevención de auto-apertura:** No abre reproductores cerrados por cuenta propia.
     - **Bloqueo preventivo de controles:** Desactiva visualmente los botones de acción si no hay ninguna aplicación multimedia activa.
-- 🎨 **Paleta Dinámica Adaptativa:** Extracción en tiempo real de 4 colores armónicos de la carátula para generar el degradado de fondo y las ondas.
-- 🟡 **Carátula Circular Edge-to-Edge con Efecto Punch:** Medallón circular centrado de 52px que pulsa elásticamente en GPU al compás de los bajos (*bass*). Los logos oficiales (Safari, Apple Music HD, Spotify, Chrome) y carátulas de álbum llenan el 100% de la circunferencia sin bordes sobrantes ni marcos cuadrados.
-- 🌊 **Visualizador de Espectro Bilateral Reactivo:** Espectro de ondas de 3 capas concéntricas ceñidas con simetría en espejo exacta inspirado en After Effects:
-  - Alas laterales superiores que reaccionan con potencia al ritmo de los bajos y convergen con un pellizco suave en el centro superior.
-  - Amortiguación armónica lateral e inferior para mantener una silueta limpia y orgánica.
-  - En **macOS**: Captura y filtrado IIR de frecuencias bajas (20-150 Hz) en tiempo real mediante **CoreAudio**.
+- 🎨 **Estilos Visuales y Modos de Reproductor (macOS & Windows):**
+  - **Estilos en macOS:** Alterna en vivo entre el estilo **Dark** y el estilo translúcido **Liquid Glass** (manteniéndose siempre cristalino incluso cuando el widget no tiene foco), sin fondo en el contenedor de botones.
+  - **Mini Reproductor (macOS):** Modo ultra-compacto de altura fija (`42 px`) sin barra de progreso, conservando carátula circular animada, título/artista y controles esenciales.
+  - **Embebido en Barra de Tareas (Windows 11/10):** Se integra directamente en la barra de tareas con posición izquierda o derecha y selector multi-monitor.
+  - **Ventana de Configuración Minimalista:** Accesible desde el icono de la barra de menús (macOS) o System Tray (Windows), con diseño `#0F0F0F` renovado en macOS y persistencia automática en `settings.json`.
+  - **Paleta Dinámica Adaptativa:** Extracción en tiempo real de 4 colores armónicos de la carátula (y paleta monocromática blanco y negro dedicada para Apple Music) para generar el degradado de fondo y las ondas.
+- 🟡 **Carátula Circular Edge-to-Edge con Efecto Punch:** Medallón circular centrado que pulsa elásticamente en GPU al compás de los bajos (*bass*). Los nuevos iconos oficiales (Safari, Apple Music, Spotify, Chrome) y carátulas de álbum llenan el 100% de la circunferencia sin bordes sobrantes.
+- 🌊 **Visualizador de Espectro Bilateral Dinámico (AGC + Multi-Banda):** Espectro de ondas de 3 capas concéntricas con simetría en espejo estilo After Effects:
+  - **Control Automático de Ganancia (AGC) y detección de transitorios:** Evita que las alas se queden saturadas en el máximo durante canciones con bajos continuos, respondiendo con ataque rápido y caída ágil a cada golpe del ritmo.
+  - **Respuesta multi-banda:** Capa exterior impulsada por `bass` (bombo), intermedia por `bass + mid` (voces/melodía) e interior por `mid + treble` (percusión/brillo), permaneciendo completamente en reposo cuando no hay audio reproduciéndose.
+  - En **macOS**: Captura y filtrado IIR en tiempo real mediante **CoreAudio**.
   - En **Windows**: Captura por hardware mediante **WASAPI Loopback**.
 - 📌 **Ventana Flotante Inteligente:**
   - Sin bordes nativos ni marco (`decorations: false`, `transparent: true`).

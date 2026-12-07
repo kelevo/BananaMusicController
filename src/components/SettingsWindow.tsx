@@ -86,6 +86,12 @@ export const SettingsWindow: React.FC = () => {
   if (platform === "macos") {
     return (
       <div className="settings-macos-container">
+        <div className="settings-macos-titlebar" data-tauri-drag-region>
+          <span className="settings-macos-titlebar-text" data-tauri-drag-region>
+            Banana Music Controller
+          </span>
+        </div>
+
         <header className="settings-macos-brand">
           <img
             src={logoCompletoBlanco}

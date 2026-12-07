@@ -66,10 +66,10 @@ export function getFallbackFourPalette(
       };
     case "AppleMusic":
       return {
-        backgroundColor: "#FA243C",
-        waveOuter: "#FF2D55",
-        waveMiddle: "#FA243C",
-        waveInner: "#9E002B",
+        backgroundColor: "#141414",
+        waveOuter: "#FFFFFF",
+        waveMiddle: "#A1A1AA",
+        waveInner: "#27272A",
       };
     case "MediaPlayer":
       return {

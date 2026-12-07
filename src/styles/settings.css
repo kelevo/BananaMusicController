@@ -20,19 +20,41 @@ body.settings-window-body #root {
   height: 100vh;
   display: flex;
   flex-direction: column;
-  padding: 26px 32px 22px 32px;
+  padding: 0 32px 22px 32px;
   background: #0f0f0f;
+}
+
+.settings-macos-titlebar {
+  height: 36px;
+  margin: 0 -32px 14px -32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: grab;
+}
+
+.settings-macos-titlebar:active {
+  cursor: grabbing;
+}
+
+.settings-macos-titlebar-text {
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.55);
+  letter-spacing: -0.01em;
+  pointer-events: none;
 }
 
 .settings-macos-brand {
   display: flex;
   align-items: center;
-  justify-content: center;
-  margin-bottom: 28px;
+  justify-content: flex-start;
+  margin-bottom: 24px;
 }
 
 .settings-macos-logo {
-  width: 225px;
+  width: 215px;
   max-width: 100%;
   height: auto;
   display: block;

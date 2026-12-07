@@ -1,7 +1,10 @@
+#[cfg(target_os = "windows")]
 use base64::engine::general_purpose::STANDARD as BASE64;
+#[cfg(target_os = "windows")]
 use base64::Engine;
 use serde::{Deserialize, Serialize};
 use std::sync::atomic::{AtomicBool, Ordering};
+#[cfg(target_os = "windows")]
 use std::sync::mpsc::channel;
 use std::sync::Mutex as StdMutex;
 use std::time::Duration;
@@ -808,6 +811,7 @@ fn fetch_thumbnail_and_color(
     (Some(data_uri), color)
 }
 
+#[cfg(target_os = "windows")]
 fn get_fallback_color(source_app: &MediaSourceApp) -> String {
     match source_app {
         MediaSourceApp::Spotify => "#1DB954".to_string(),
@@ -815,12 +819,13 @@ fn get_fallback_color(source_app: &MediaSourceApp) -> String {
         MediaSourceApp::YouTube => "#EF4444".to_string(),
         MediaSourceApp::Udemy => "#A435F0".to_string(),
         MediaSourceApp::Safari => "#007AFF".to_string(),
-        MediaSourceApp::AppleMusic => "#FA243C".to_string(),
+        MediaSourceApp::AppleMusic => "#1A1A1A".to_string(),
         MediaSourceApp::MediaPlayer => "#3B82F6".to_string(),
         MediaSourceApp::Unknown => "#1DB954".to_string(),
     }
 }
 
+#[cfg(target_os = "windows")]
 fn extract_dominant_color(buffer: &[u8]) -> String {
     let mut best_score = 0.0f32;
     let mut best_color = (29u8, 185u8, 84u8);

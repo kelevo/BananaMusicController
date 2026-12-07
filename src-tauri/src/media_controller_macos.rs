@@ -311,12 +311,12 @@ fn fetch_from_safari() -> Option<MediaState> {
                 return pausedCandidate
             end if
 
-            -- 3. Fallback: Tomar el nombre de la pestaña activa de la ventana frontal
+            -- 3. Fallback: Tomar la pestaña activa de la ventana frontal si pertenece a un sitio multimedia
             try
                 set curTab to current tab of front window
                 set u to URL of curTab
                 set tt to name of curTab
-                if tt is not "" then
+                if tt is not "" and (u contains "youtube.com" or u contains "youtu.be" or u contains "netflix.com" or u contains "twitch.tv" or u contains "soundcloud.com" or u contains "udemy.com" or u contains "vimeo.com" or u contains "music.apple.com" or u contains "spotify.com" or u contains "disneyplus.com" or u contains "primevideo.com" or u contains "max.com" or u contains "hbomax.com" or u contains "crunchyroll.com" or u contains "tiktok.com" or u contains "kick.com" or u contains "deezer.com" or u contains "tidal.com") then
                     return ("Safari§playing§" & tt & "§Safari§0§0§" & u)
                 end if
             end try
@@ -366,7 +366,7 @@ fn fetch_from_apple_music() -> Option<MediaState> {
     return "NONE"
     "#;
 
-    parse_applescript_output(script, MediaSourceApp::AppleMusic, "#FA243C")
+    parse_applescript_output(script, MediaSourceApp::AppleMusic, "#1A1A1A")
 }
 
 fn parse_browser_media_output(script: &str, default_app: MediaSourceApp) -> Option<MediaState> {
