@@ -29,4 +29,4 @@
 ## 6. Verificación Integral (Sin Generar `.exe`)
 
 - [x] 6.1 Ejecutar `npm run build`, `cargo check --manifest-path src-tauri/Cargo.toml` y `cargo test --manifest-path src-tauri/Cargo.toml` confirmando cero errores y todas las pruebas en verde (sin generar instaladores `.exe` ni portables).
-- [ ] 6.2 Verificar manualmente en Windows 11 (`npm run dev:all`) los nuevos iconos (app y tray), el widget flotante en modo Normal y Acrílico, el resplandor y animación amplificada en barra de tareas y la nueva ventana de configuración.
+- [x] 6.2 Verificar manualmente en Windows 11 (`npm run dev:all`) los nuevos iconos (app y tray), el widget flotante en modo Normal y Acrílico, el resplandor y animación amplificada en barra de tareas y la nueva ventana de configuración.

@@ -13,8 +13,11 @@ dist-ssr/
 /src-tauri/target/
 target/
 
-# Specifications / SDD
+# Specifications / SDD / OpenSpec
 /specs/
+/openspec/
+.openspec/
+.openspec.yaml
 
 # Environment Variables
 .env

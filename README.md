@@ -27,34 +27,34 @@ Puedes explorar el sistema de diseño oficial (componentes, variantes **Dark / L
 ### macOS — Reproductor Normal y Mini (Dark vs. Liquid Glass)
 
 <p align="center">
-  <img src="./UIMacOS/MacOS.jpg" alt="Banana Music Controller macOS - Reproductor Normal y Mini en Dark y Liquid Glass" width="85%" />
+  <img src="./docs/media/MacOS.jpg" alt="Banana Music Controller macOS - Reproductor Normal y Mini en Dark y Liquid Glass" width="85%" />
 </p>
 
 ### macOS — Ventana de Configuración
 
 <p align="center">
-  <img src="./UIMacOS/ConfiguracionBananaMusicControllerMacOS.png" alt="Ventana de Configuración Minimalista para macOS" width="420" />
+  <img src="./docs/media/ConfiguracionBananaMusicControllerMacOS.png" alt="Ventana de Configuración Minimalista para macOS" width="420" />
 </p>
 
 ### Windows 11 — Reproductor Normal (Negro vs. Acrílico) y Embebido en Barra de Tareas
 
 <p align="center">
-  <img src="./UIWindows/Windows11.jpg" alt="Banana Music Controller Windows 11 - Reproductor Normal Negro/Acrílico y Embebido en Barra de Tareas" width="85%" />
+  <img src="./docs/media/Windows11.jpg" alt="Banana Music Controller Windows 11 - Reproductor Normal Negro/Acrílico y Embebido en Barra de Tareas" width="85%" />
 </p>
 
 ### Windows 11 — Ventana de Configuración
 
 <p align="center">
-  <img src="./UIWindows/ConfiguracionBananaMusicControllerWindows11.png" alt="Ventana de Configuración Minimalista para Windows 11" width="420" />
+  <img src="./docs/media/ConfiguracionBananaMusicControllerWindows11.png" alt="Ventana de Configuración Minimalista para Windows 11" width="420" />
 </p>
 
 ### Video de Demostración
 
 <p align="center">
-  <video src="./UIMacOS/Demo.mp4" controls width="100%"></video>
+  <video src="./docs/media/Demo.mp4" controls width="100%"></video>
 </p>
 
-> 🎬 **¿No se reproduce incrustado en GitHub?** Puedes verlo directamente aquí: **[▶️ Ver Demo en video (`UIMacOS/Demo.mp4`)](./UIMacOS/Demo.mp4)**
+> 🎬 **¿No se reproduce incrustado en GitHub?** Puedes verlo directamente aquí: **[▶️ Ver Demo en video (`docs/media/Demo.mp4`)](./docs/media/Demo.mp4)**
 
 ---
 

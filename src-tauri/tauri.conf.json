@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "banana-music-controller",
+  "productName": "Banana Music Controller",
   "version": "0.1.0",
   "identifier": "com.patrick.banana-music-controller",
   "build": {

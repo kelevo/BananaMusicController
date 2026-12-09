@@ -207,7 +207,7 @@ body.liquid-glass-window-body #root {
   border-radius: 0;
   cursor: default;
   background: transparent !important;
-  padding: 0 4px 0 14px;
+  padding: 0 4px 0 42px;
   gap: 8px;
   overflow: hidden;
 }
@@ -215,14 +215,28 @@ body.liquid-glass-window-body #root {
 .audio-widget-card.is-embedded::before {
   content: "";
   position: absolute;
-  inset: -4px 42px -4px 0;
+  inset: -4px 44px -4px 6px;
   background: radial-gradient(
-    ellipse 72% 95% at 34% 50%,
+    ellipse 54% 92% at 44% 50%,
     var(--embedded-glow-strong, rgba(72, 214, 120, 0.48)) 0%,
-    var(--embedded-glow-soft, rgba(72, 214, 120, 0.18)) 54%,
+    var(--embedded-glow-soft, rgba(72, 214, 120, 0.18)) 52%,
+    transparent 92%
+  );
+  filter: blur(8px);
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 24%,
+    black 80%,
     transparent 100%
   );
-  filter: blur(6px);
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 24%,
+    black 80%,
+    transparent 100%
+  );
   pointer-events: none;
   z-index: 0;
 }
@@ -258,7 +272,7 @@ body.liquid-glass-window-body #root {
 
 /* Ajuste condicional cuando la barra de tareas de Windows usa iconos pequeños (<= 40px) */
 .audio-widget-card.is-small-taskbar {
-  padding: 0 4px 0 14px;
+  padding: 0 4px 0 42px;
   gap: 6px;
 }
 

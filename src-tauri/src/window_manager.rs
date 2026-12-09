@@ -17,7 +17,7 @@ pub const NORMAL_CARD_HEIGHT: u32 = 70;
 pub const COMPACT_WINDOW_WIDTH: f64 = 276.0;
 pub const MACOS_MINI_WIDTH: f64 = 222.0;
 pub const MACOS_MINI_HEIGHT: u32 = 42;
-pub const WINDOWS_EMBEDDED_WIDTH: f64 = 196.0;
+pub const WINDOWS_EMBEDDED_WIDTH: f64 = 224.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(C)]
@@ -1109,7 +1109,7 @@ mod tests {
         assert_eq!(g.y, 2, "Debe quedar dentro de la barra superior con inset de 2px");
         assert_eq!(g.height, 32, "Altura física debe ser 36 - 4 = 32px");
         assert_eq!(g.logical_height, 32);
-        assert_eq!(g.x, 1680 - 196 - 10, "Debe quedar justo a la izquierda del System Tray");
+        assert_eq!(g.x, 1680 - 224 - 10, "Debe quedar justo a la izquierda del System Tray");
     }
 
     #[test]
@@ -1141,7 +1141,7 @@ mod tests {
         assert_eq!(g.y, 1034);
         assert_eq!(g.height, 44);
         assert_eq!(g.logical_height, 44);
-        assert!(g.x < 1920 - 196);
+        assert!(g.x < 1920 - 224);
     }
 
     #[test]
@@ -1176,7 +1176,7 @@ mod tests {
             1.0,
         );
 
-        assert_eq!(g.x, 1920 - 196 - 170);
+        assert_eq!(g.x, 1920 - 224 - 170);
     }
 
     #[test]
