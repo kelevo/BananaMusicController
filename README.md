@@ -18,22 +18,34 @@ Widget multimedia flotante, minimalista y siempre visible (*Always-on-Top*) comp
 
 ---
 
-## 🎨 Diseño UI/UX y Vista Previa (macOS)
+## 🎨 Diseño UI/UX y Vista Previa (macOS & Windows 11)
 
-Puedes explorar el sistema de diseño oficial (componentes, variantes **Dark / Liquid Glass**, Mini Reproductor e iconos) directamente en Figma:
+Puedes explorar el sistema de diseño oficial (componentes, variantes **Dark / Liquid Glass / Acrílico**, Mini Reproductor, Barra de tareas e iconos) directamente en Figma:
 
 👉 **[Abrir diseño oficial en Figma — Banana Music Controller](https://www.figma.com/design/6EtsPeLus2Z8ar69ERekLE/Banana-Music-Controller?node-id=0-1&t=ioVvL8rUS4zmPQxr-1)**
 
-### Reproductor Normal y Mini (Dark vs. Liquid Glass)
+### macOS — Reproductor Normal y Mini (Dark vs. Liquid Glass)
 
 <p align="center">
   <img src="./UIMacOS/MacOS.jpg" alt="Banana Music Controller macOS - Reproductor Normal y Mini en Dark y Liquid Glass" width="85%" />
 </p>
 
-### Ventana de Configuración (macOS)
+### macOS — Ventana de Configuración
 
 <p align="center">
-  <img src="./UIMacOS/ConfiguracionBananaMusicControllerMacOS.png" alt="Ventana de Configuración Minimalista para macOS" width="480" />
+  <img src="./UIMacOS/ConfiguracionBananaMusicControllerMacOS.png" alt="Ventana de Configuración Minimalista para macOS" width="420" />
+</p>
+
+### Windows 11 — Reproductor Normal (Negro vs. Acrílico) y Embebido en Barra de Tareas
+
+<p align="center">
+  <img src="./UIWindows/Windows11.jpg" alt="Banana Music Controller Windows 11 - Reproductor Normal Negro/Acrílico y Embebido en Barra de Tareas" width="85%" />
+</p>
+
+### Windows 11 — Ventana de Configuración
+
+<p align="center">
+  <img src="./UIWindows/ConfiguracionBananaMusicControllerWindows11.png" alt="Ventana de Configuración Minimalista para Windows 11" width="420" />
 </p>
 
 ### Video de Demostración
@@ -58,8 +70,9 @@ Puedes explorar el sistema de diseño oficial (componentes, variantes **Dark / L
 - 🎨 **Estilos Visuales y Modos de Reproductor (macOS & Windows):**
   - **Estilos en macOS (`Dark` y `Liquidglass`):** Alterna en vivo entre el estilo oscuro **Dark** y el estilo nativo **Liquid Glass** de macOS 26/27 (`NSGlassEffectView` con borde especular degradado `LiquidGlass_stroke`, tinte dinámico sutil de la carátula, contenedor de botones sin fondo y fallback automático a `NSVisualEffectView` en versiones previas de macOS).
   - **Mini Reproductor (macOS):** Modo ultra-compacto de tamaño fijo (`222×42 px`) sin barra de progreso, conservando carátula circular animada, título/artista y controles compactos proporcionales en ambos estilos (`Dark` y `Liquidglass`).
-  - **Embebido en Barra de Tareas (Windows 11/10):** Se integra directamente en la barra de tareas con posición izquierda o derecha y selector multi-monitor.
-  - **Ventana de Configuración Minimalista:** Accesible desde el icono de la barra de menús (macOS) o System Tray (Windows). En macOS cuenta con diseño minimalista `#0F0F0F`, logotipo renovado de Banana Music Controller, selectores de Modo y Estilo, firma de **Kelevo Estudio** y persistencia automática en `settings.json`.
+  - **Estilos en Windows 11 (`Normal` y `Acrilica`):** En modo flotante alterna entre el acabado oscuro clásico y el estilo **Acrílico** translúcido con tinte dinámico de la carátula, borde especular sutil y controles transparentes.
+  - **Embebido en Barra de Tareas (Windows 11/10):** Se integra de forma transparente dentro de la barra de tareas (superior o inferior, tamaño pequeño o estándar) con resplandor ambiental contrastante detrás de carátula/título/artista, animación de audio amplificada dentro del recorte de la barra, posición izquierda (respetando iconos de apps vía UI Automation) o derecha, selector multi-monitor y persistencia visual al abrir paneles de Windows (Acciones Rápidas, Notificaciones, Menú Inicio).
+  - **Ventana de Configuración Minimalista (macOS & Windows 11):** Accesible desde la barra de menús (macOS) o System Tray (Windows) con diseño unificado `#0F0F0F`, logotipo renovado de Banana Music Controller, selectores adaptados por SO, firma de **Kelevo Estudio** y persistencia automática en `settings.json`.
   - **Paleta Dinámica Adaptativa:** Extracción en tiempo real de 4 colores armónicos de la carátula (y paleta monocromática blanco y negro dedicada para Apple Music) para generar el degradado de fondo y las ondas.
 - 🟡 **Carátula Circular Edge-to-Edge con Efecto Punch:** Medallón circular centrado que pulsa elásticamente en GPU al compás de los bajos (*bass*). Los nuevos iconos oficiales (Safari, Apple Music, Spotify, Chrome) y carátulas de álbum llenan el 100% de la circunferencia sin bordes sobrantes.
 - 🌊 **Visualizador de Espectro Bilateral Dinámico (AGC + Multi-Banda):** Espectro de ondas de 3 capas concéntricas con simetría en espejo estilo After Effects:

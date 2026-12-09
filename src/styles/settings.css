@@ -134,142 +134,166 @@ body.settings-window-body #root {
 }
 
 /* =========================================================
-   Estilos de Configuración para Windows (sin cambios)
+   Diseño Minimalista para Windows 11 (#0F0F0F)
    ========================================================= */
-.settings-container {
+.settings-win-container {
   width: 100%;
   height: 100vh;
   display: flex;
   flex-direction: column;
-  padding: 18px 20px 14px 20px;
-  background: radial-gradient(circle at top left, rgba(29, 185, 84, 0.14), transparent 55%),
-    #141417;
+  padding: 0 30px 22px 30px;
+  background: #0f0f0f;
 }
 
-.settings-header {
-  margin-bottom: 16px;
+.settings-win-titlebar {
+  height: 36px;
+  margin: 0 -30px 14px -30px;
+  padding: 0 12px 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  cursor: grab;
 }
 
-.settings-title {
-  font-size: 17px;
-  font-weight: 700;
+.settings-win-titlebar:active {
+  cursor: grabbing;
+}
+
+.settings-win-titlebar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.settings-win-titlebar-icon {
+  width: 15px;
+  height: 15px;
+  display: block;
+  pointer-events: none;
+}
+
+.settings-win-titlebar-text {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.58);
+  letter-spacing: -0.01em;
+  pointer-events: none;
+}
+
+.settings-win-close-btn {
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.settings-win-close-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.settings-win-brand {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin-bottom: 22px;
+}
+
+.settings-win-logo {
+  width: 215px;
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+.settings-win-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.settings-win-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: opacity 0.18s ease;
+}
+
+.settings-win-section.is-disabled {
+  opacity: 0.45;
+}
+
+.settings-win-section.is-disabled .settings-macos-pill-btn,
+.settings-win-section.is-disabled .settings-win-select {
+  cursor: not-allowed;
+}
+
+.settings-win-label {
+  font-size: 13.5px;
+  font-weight: 500;
   color: #ffffff;
   letter-spacing: -0.01em;
 }
 
-.settings-subtitle {
-  font-size: 12px;
-  color: #a1a1aa;
-  margin-top: 2px;
+.settings-win-hint {
+  font-size: 10.5px;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.56);
+  margin-top: -2px;
 }
 
-.settings-content {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.settings-section {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-
-.settings-label-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.settings-label {
-  font-size: 12px;
-  font-weight: 600;
-  color: #e4e4e7;
-}
-
-.settings-segmented {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  background: #1e1e24;
-  padding: 4px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-.settings-seg-btn {
-  background: transparent;
-  color: #a1a1aa;
-  border: none;
-  border-radius: 7px;
-  padding: 8px 10px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.18s ease, color 0.18s ease;
-}
-
-.settings-seg-btn:hover:not(:disabled) {
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.06);
-}
-
-.settings-seg-btn.active {
-  background: #1db954;
-  color: #0b0b0d;
-}
-
-.settings-seg-btn:disabled {
-  opacity: 0.65;
-  cursor: wait;
-}
-
-.settings-hint {
-  font-size: 11px;
-  line-height: 1.4;
-  color: #8e8e98;
-}
-
-.settings-select {
+.settings-win-select-wrap {
+  position: relative;
   width: 100%;
-  background: #1e1e24;
+}
+
+.settings-win-select {
+  width: 100%;
+  appearance: none;
+  -webkit-appearance: none;
+  background: #0f0f0f;
   color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 8px;
-  padding: 8px 10px;
-  font-size: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 13px;
+  padding: 11px 36px 11px 14px;
+  font-size: 13px;
+  font-weight: 400;
   outline: none;
   cursor: pointer;
+  transition: border-color 0.18s ease;
 }
 
-.settings-select:focus {
-  border-color: #1db954;
+.settings-win-select:focus {
+  border-color: rgba(255, 255, 255, 0.65);
 }
 
-.settings-refresh-btn {
-  background: transparent;
-  border: none;
-  color: #1db954;
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
+.settings-win-select option {
+  background: #18181b;
+  color: #ffffff;
 }
 
-.settings-refresh-btn:hover {
-  text-decoration: underline;
+.settings-win-select-chevron {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: rgba(255, 255, 255, 0.85);
+  pointer-events: none;
 }
 
-.settings-footer {
+.settings-win-footer {
   margin-top: auto;
-  padding-top: 10px;
+  padding-top: 14px;
   display: flex;
   justify-content: flex-end;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-.settings-credits {
-  font-size: 11px;
-  color: #a1a1aa;
-  text-align: right;
+  align-items: center;
 }

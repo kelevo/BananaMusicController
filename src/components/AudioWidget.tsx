@@ -14,6 +14,7 @@ interface AudioWidgetProps {
   isCompact?: boolean;
   isEmbedded?: boolean;
   isLiquidGlass?: boolean;
+  isAcrylic?: boolean;
   targetHeight?: number;
   onLocalProgressTick: (newPos: number) => void;
   onSeek: (newPos: number) => void;
@@ -24,7 +25,7 @@ interface AudioWidgetProps {
   onColorExtracted?: (color: string) => void;
 }
 
-function hexToRgba(hex: string, alpha: number): string {
+function hexToRgb(hex: string): [number, number, number] {
   let clean = hex.replace("#", "");
   if (clean.length === 3) {
     clean = clean
@@ -33,11 +34,23 @@ function hexToRgba(hex: string, alpha: number): string {
       .join("");
   }
   const num = parseInt(clean, 16);
-  if (isNaN(num)) return `rgba(33, 117, 59, ${alpha})`;
-  const r = (num >> 16) & 255;
-  const g = (num >> 8) & 255;
-  const b = num & 255;
+  if (isNaN(num)) return [33, 117, 59];
+  return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+}
+
+function hexToRgba(hex: string, alpha: number): string {
+  const [r, g, b] = hexToRgb(hex);
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+/**
+ * Deriva un tono luminoso y contrastante a partir del color de la carátula
+ * para el resplandor ambiental en la barra de tareas de Windows.
+ */
+function hexToContrastingGlowRgba(hex: string, alpha: number): string {
+  const [r, g, b] = hexToRgb(hex);
+  const lift = (v: number) => Math.min(255, Math.round(v + (255 - v) * 0.28));
+  return `rgba(${lift(r)}, ${lift(g)}, ${lift(b)}, ${alpha})`;
 }
 
 export const AudioWidget: React.FC<AudioWidgetProps> = ({
@@ -45,6 +58,7 @@ export const AudioWidget: React.FC<AudioWidgetProps> = ({
   isCompact = false,
   isEmbedded = false,
   isLiquidGlass = false,
+  isAcrylic = false,
   targetHeight = 70,
   onLocalProgressTick,
   onSeek,
@@ -109,6 +123,9 @@ export const AudioWidget: React.FC<AudioWidgetProps> = ({
     "--accent-color": activeColor,
     "--accent-glow": hexToRgba(activeColor, 0.55),
     "--accent-glass": hexToRgba(activeColor, 0.12),
+    "--accent-acrylic": hexToRgba(activeColor, 0.42),
+    "--embedded-glow-strong": hexToContrastingGlowRgba(activeColor, 0.48),
+    "--embedded-glow-soft": hexToContrastingGlowRgba(activeColor, 0.18),
     "--widget-height": `${targetHeight}px`,
   } as React.CSSProperties;
 
@@ -122,6 +139,7 @@ export const AudioWidget: React.FC<AudioWidgetProps> = ({
     isEmbedded ? "is-embedded" : "",
     isSmallTaskbar ? "is-small-taskbar" : "",
     isLiquidGlass ? "is-liquid-glass" : "",
+    isAcrylic && !isEmbedded ? "is-acrylic" : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -142,6 +160,7 @@ export const AudioWidget: React.FC<AudioWidgetProps> = ({
           accentColor={activeColor}
           title={media.title}
           isPlaying={media.status === "Playing"}
+          isEmbedded={isEmbedded}
           size={artworkSize}
           onColorExtracted={(color) => {
             setExtractedColor(color);

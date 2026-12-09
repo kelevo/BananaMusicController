@@ -38,11 +38,13 @@ function MainPlayerApp() {
     isCompact: boolean;
     isEmbedded: boolean;
     isLiquidGlass: boolean;
+    isAcrylic: boolean;
     targetHeight: number;
   }>({
     isCompact: false,
     isEmbedded: false,
     isLiquidGlass: false,
+    isAcrylic: false,
     targetHeight: 70,
   });
   const [contextMenu, setContextMenu] = useState<{
@@ -63,6 +65,7 @@ function MainPlayerApp() {
             isCompact: payload.isCompact,
             isEmbedded: payload.isEmbedded,
             isLiquidGlass: payload.isLiquidGlass,
+            isAcrylic: Boolean(payload.isAcrylic),
             targetHeight: payload.targetHeight,
           });
         }
@@ -77,6 +80,7 @@ function MainPlayerApp() {
             isCompact: event.payload.isCompact,
             isEmbedded: event.payload.isEmbedded,
             isLiquidGlass: event.payload.isLiquidGlass,
+            isAcrylic: Boolean(event.payload.isAcrylic),
             targetHeight: event.payload.targetHeight,
           });
         }
@@ -210,6 +214,7 @@ function MainPlayerApp() {
         isCompact={effectiveSettings.isCompact}
         isEmbedded={effectiveSettings.isEmbedded}
         isLiquidGlass={effectiveSettings.isLiquidGlass}
+        isAcrylic={effectiveSettings.isAcrylic}
         targetHeight={effectiveSettings.targetHeight}
         onLocalProgressTick={handleLocalProgressTick}
         onSeek={handleManualSeek}

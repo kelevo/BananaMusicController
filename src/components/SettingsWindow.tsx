@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import {
   AppSettings,
   EffectiveSettingsPayload,
@@ -9,12 +10,14 @@ import {
 } from "../types/settings";
 import logoCompletoBlanco from "../assets/branding/LogoCompletoBlanco.svg";
 import logoKelevo from "../assets/branding/LogoMinusOneKelevo.svg";
+import iconoBarraBlanco from "../assets/branding/IconoBarraMenusTareasBlanco.svg";
 import "../styles/settings.css";
 
 const defaultSettings: AppSettings = {
   macosMode: "normal",
   macosStyle: "dark",
   windowsMode: "floating",
+  windowsStyle: "normal",
   windowsSide: "right",
   windowsMonitorId: "primary",
 };
@@ -175,20 +178,58 @@ export const SettingsWindow: React.FC = () => {
     );
   }
 
+  const isWindowsEmbedded = settings.windowsMode === "embedded";
+
   return (
-    <div className="settings-container">
-      <header className="settings-header">
-        <h1 className="settings-title">Configuración</h1>
-        <p className="settings-subtitle">Banana Music Controller</p>
+    <div className="settings-win-container">
+      <div className="settings-win-titlebar" data-tauri-drag-region>
+        <div className="settings-win-titlebar-left" data-tauri-drag-region>
+          <img
+            src={iconoBarraBlanco}
+            alt=""
+            className="settings-win-titlebar-icon"
+            draggable={false}
+          />
+          <span className="settings-win-titlebar-text" data-tauri-drag-region>
+            Banana Music Controller
+          </span>
+        </div>
+        <button
+          type="button"
+          className="settings-win-close-btn"
+          aria-label="Cerrar"
+          title="Cerrar"
+          onClick={() => {
+            getCurrentWindow().close().catch(() => {});
+          }}
+        >
+          <svg width="11" height="11" viewBox="0 0 12 12" fill="none">
+            <path
+              d="M1 1L11 11M11 1L1 11"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+            />
+          </svg>
+        </button>
+      </div>
+
+      <header className="settings-win-brand">
+        <img
+          src={logoCompletoBlanco}
+          alt="Banana Music Controller"
+          className="settings-win-logo"
+          draggable={false}
+        />
       </header>
 
-      <main className="settings-content">
-        <section className="settings-section">
-          <label className="settings-label">Modo de reproductor</label>
-          <div className="settings-segmented">
+      <main className="settings-win-content">
+        <section className="settings-win-section">
+          <label className="settings-win-label">Modo del reproductor</label>
+          <div className="settings-macos-pill">
             <button
               type="button"
-              className={`settings-seg-btn ${
+              className={`settings-macos-pill-btn ${
                 settings.windowsMode === "floating" ? "active" : ""
               }`}
               disabled={saving}
@@ -196,11 +237,11 @@ export const SettingsWindow: React.FC = () => {
                 persistUpdate({ ...settings, windowsMode: "floating" })
               }
             >
-              Flotante
+              Reproductor normal
             </button>
             <button
               type="button"
-              className={`settings-seg-btn ${
+              className={`settings-macos-pill-btn ${
                 settings.windowsMode === "embedded" ? "active" : ""
               }`}
               disabled={saving}
@@ -208,95 +249,145 @@ export const SettingsWindow: React.FC = () => {
                 persistUpdate({ ...settings, windowsMode: "embedded" })
               }
             >
-              Embebido en Barra de Tareas
+              En barra de tareas
             </button>
           </div>
-          <p className="settings-hint">
-            {settings.windowsMode === "embedded"
-              ? "Integrado directamente en la barra de tareas sin barra de progreso."
-              : "Se puede mover libremente a cualquier parte de la pantalla."}
+        </section>
+
+        <section
+          className={`settings-win-section ${
+            isWindowsEmbedded ? "is-disabled" : ""
+          }`}
+        >
+          <label className="settings-win-label">Estilo</label>
+          <div className="settings-macos-pill">
+            <button
+              type="button"
+              className={`settings-macos-pill-btn ${
+                settings.windowsStyle === "normal" ? "active" : ""
+              }`}
+              disabled={saving || isWindowsEmbedded}
+              onClick={() =>
+                persistUpdate({ ...settings, windowsStyle: "normal" })
+              }
+            >
+              Normal
+            </button>
+            <button
+              type="button"
+              className={`settings-macos-pill-btn ${
+                settings.windowsStyle === "acrylic" ? "active" : ""
+              }`}
+              disabled={saving || isWindowsEmbedded}
+              onClick={() =>
+                persistUpdate({ ...settings, windowsStyle: "acrylic" })
+              }
+            >
+              Acrilica
+            </button>
+          </div>
+          <p className="settings-win-hint">
+            El estilo acrílico solo esta disponible cuando el reproductor esta
+            en modo normal
           </p>
         </section>
 
-        {settings.windowsMode === "embedded" && (
-          <>
-            <section className="settings-section">
-              <label className="settings-label">
-                Posición en la barra de tareas
-              </label>
-              <div className="settings-segmented">
-                <button
-                  type="button"
-                  className={`settings-seg-btn ${
-                    settings.windowsSide === "left" ? "active" : ""
-                  }`}
-                  disabled={saving}
-                  onClick={() =>
-                    persistUpdate({ ...settings, windowsSide: "left" })
-                  }
-                >
-                  Izquierda
-                </button>
-                <button
-                  type="button"
-                  className={`settings-seg-btn ${
-                    settings.windowsSide === "right" ? "active" : ""
-                  }`}
-                  disabled={saving}
-                  onClick={() =>
-                    persistUpdate({ ...settings, windowsSide: "right" })
-                  }
-                >
-                  Derecha
-                </button>
-              </div>
-            </section>
+        <section
+          className={`settings-win-section ${
+            !isWindowsEmbedded ? "is-disabled" : ""
+          }`}
+        >
+          <label className="settings-win-label">
+            Posición en la barra de tareas
+          </label>
+          <div className="settings-macos-pill">
+            <button
+              type="button"
+              className={`settings-macos-pill-btn ${
+                settings.windowsSide === "left" ? "active" : ""
+              }`}
+              disabled={saving || !isWindowsEmbedded}
+              onClick={() =>
+                persistUpdate({ ...settings, windowsSide: "left" })
+              }
+            >
+              Izquierda
+            </button>
+            <button
+              type="button"
+              className={`settings-macos-pill-btn ${
+                settings.windowsSide === "right" ? "active" : ""
+              }`}
+              disabled={saving || !isWindowsEmbedded}
+              onClick={() =>
+                persistUpdate({ ...settings, windowsSide: "right" })
+              }
+            >
+              Derecha
+            </button>
+          </div>
+        </section>
 
-            <section className="settings-section">
-              <div className="settings-label-row">
-                <label htmlFor="monitor-select" className="settings-label">
-                  Monitor
-                </label>
-                <button
-                  type="button"
-                  className="settings-refresh-btn"
-                  onClick={loadMonitors}
-                  title="Actualizar monitores"
-                >
-                  Actualizar
-                </button>
-              </div>
-              <select
-                id="monitor-select"
-                className="settings-select"
-                value={settings.windowsMonitorId}
-                disabled={saving}
-                onChange={(e) =>
-                  persistUpdate({
-                    ...settings,
-                    windowsMonitorId: e.target.value,
-                  })
-                }
-              >
-                {monitors.length === 0 ? (
-                  <option value="primary">Monitor Principal</option>
-                ) : (
-                  monitors.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.name}
-                    </option>
-                  ))
-                )}
-              </select>
-            </section>
-          </>
-        )}
+        <section
+          className={`settings-win-section ${
+            !isWindowsEmbedded ? "is-disabled" : ""
+          }`}
+        >
+          <label htmlFor="monitor-select" className="settings-win-label">
+            Monitor
+          </label>
+          <div className="settings-win-select-wrap">
+            <select
+              id="monitor-select"
+              className="settings-win-select"
+              value={settings.windowsMonitorId}
+              disabled={saving || !isWindowsEmbedded}
+              onFocus={() => {
+                if (monitors.length === 0) loadMonitors();
+              }}
+              onChange={(e) =>
+                persistUpdate({
+                  ...settings,
+                  windowsMonitorId: e.target.value,
+                })
+              }
+            >
+              {monitors.length === 0 ? (
+                <option value="primary">Monitor 1 (Principal)</option>
+              ) : (
+                monitors.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name}
+                  </option>
+                ))
+              )}
+            </select>
+            <svg
+              className="settings-win-select-chevron"
+              width="12"
+              height="12"
+              viewBox="0 0 12 12"
+              fill="none"
+            >
+              <path
+                d="M2.5 4.25L6 7.75L9.5 4.25"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </div>
+        </section>
       </main>
 
-      <footer className="settings-footer">
-        <span className="settings-credits">
-          Creado con amor por Patrick J. Hernandez
-        </span>
+      <footer className="settings-win-footer">
+        <img
+          src={logoKelevo}
+          alt="Kelevo Estudio"
+          className="settings-kelevo-logo"
+          draggable={false}
+        />
       </footer>
     </div>
   );

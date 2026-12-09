@@ -16,6 +16,9 @@ pub struct AppSettings {
     /// Modo de reproductor en Windows: "floating" | "embedded"
     #[serde(default = "default_windows_mode")]
     pub windows_mode: String,
+    /// Estilo visual en Windows (solo modo flotante): "normal" | "acrylic"
+    #[serde(default = "default_windows_style")]
+    pub windows_style: String,
     /// Lado de anclaje en la barra de tareas de Windows: "left" | "right"
     #[serde(default = "default_windows_side")]
     pub windows_side: String,
@@ -36,6 +39,10 @@ fn default_windows_mode() -> String {
     "floating".to_string()
 }
 
+fn default_windows_style() -> String {
+    "normal".to_string()
+}
+
 fn default_windows_side() -> String {
     "right".to_string()
 }
@@ -50,6 +57,7 @@ impl Default for AppSettings {
             macos_mode: default_macos_mode(),
             macos_style: default_macos_style(),
             windows_mode: default_windows_mode(),
+            windows_style: default_windows_style(),
             windows_side: default_windows_side(),
             windows_monitor_id: default_windows_monitor_id(),
         }
@@ -67,6 +75,9 @@ impl AppSettings {
         }
         if self.windows_mode != "floating" && self.windows_mode != "embedded" {
             self.windows_mode = default_windows_mode();
+        }
+        if self.windows_style != "normal" && self.windows_style != "acrylic" {
+            self.windows_style = default_windows_style();
         }
         if self.windows_side != "left" && self.windows_side != "right" {
             self.windows_side = default_windows_side();
@@ -87,6 +98,7 @@ pub struct EffectiveSettingsPayload {
     pub is_compact: bool,
     pub is_embedded: bool,
     pub is_liquid_glass: bool,
+    pub is_acrylic: bool,
     pub target_height: u32,
 }
 
@@ -161,6 +173,7 @@ mod tests {
         assert_eq!(s.macos_mode, "normal");
         assert_eq!(s.macos_style, "dark");
         assert_eq!(s.windows_mode, "floating");
+        assert_eq!(s.windows_style, "normal");
         assert_eq!(s.windows_side, "right");
         assert_eq!(s.windows_monitor_id, "primary");
     }
@@ -171,6 +184,7 @@ mod tests {
             macos_mode: "mini".to_string(),
             macos_style: "liquidglass".to_string(),
             windows_mode: "embedded".to_string(),
+            windows_style: "acrylic".to_string(),
             windows_side: "left".to_string(),
             windows_monitor_id: "monitor-1".to_string(),
         };
@@ -178,6 +192,7 @@ mod tests {
         assert!(json.contains("macosMode"));
         assert!(json.contains("macosStyle"));
         assert!(json.contains("windowsMode"));
+        assert!(json.contains("windowsStyle"));
         assert!(json.contains("windowsSide"));
         assert!(json.contains("windowsMonitorId"));
 
@@ -191,6 +206,7 @@ mod tests {
             macos_mode: "invalid".to_string(),
             macos_style: "glassy".to_string(),
             windows_mode: "unknown".to_string(),
+            windows_style: "mica-invalid".to_string(),
             windows_side: "center".to_string(),
             windows_monitor_id: "   ".to_string(),
         };
@@ -205,6 +221,7 @@ mod tests {
         assert_eq!(parsed.macos_mode, "mini");
         assert_eq!(parsed.macos_style, "dark");
         assert_eq!(parsed.windows_mode, "floating");
+        assert_eq!(parsed.windows_style, "normal");
         assert_eq!(parsed.windows_side, "right");
         assert_eq!(parsed.windows_monitor_id, "primary");
     }

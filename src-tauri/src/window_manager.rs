@@ -191,7 +191,11 @@ unsafe extern "system" {
     fn GetWindowRect(hwnd: isize, lp_rect: *mut Rect) -> i32;
     fn GetForegroundWindow() -> isize;
     fn GetClassNameW(hwnd: isize, lp_class_name: *mut u16, n_max_count: i32) -> i32;
+    fn GetWindow(hwnd: isize, u_cmd: u32) -> isize;
 }
+
+#[cfg(target_os = "windows")]
+const GW_HWNDPREV: u32 = 3;
 
 #[cfg(target_os = "windows")]
 const GWL_EXSTYLE: i32 = -20;
@@ -249,20 +253,56 @@ pub fn reinforce_topmost_noactivate(window: &Window) {
 }
 
 #[cfg(target_os = "windows")]
-fn is_foreground_taskbar() -> bool {
-    unsafe {
-        let fg = GetForegroundWindow();
-        if fg == 0 {
-            return false;
-        }
-        let mut buf = [0u16; 64];
-        let len = GetClassNameW(fg, buf.as_mut_ptr(), buf.len() as i32);
-        if len <= 0 {
-            return false;
-        }
-        let class_name = String::from_utf16_lossy(&buf[..len as usize]);
-        class_name == "Shell_TrayWnd" || class_name == "Shell_SecondaryTrayWnd"
+fn get_window_class_name(hwnd: isize) -> Option<String> {
+    if hwnd == 0 {
+        return None;
     }
+    unsafe {
+        let mut buf = [0u16; 96];
+        let len = GetClassNameW(hwnd, buf.as_mut_ptr(), buf.len() as i32);
+        if len <= 0 {
+            return None;
+        }
+        Some(String::from_utf16_lossy(&buf[..len as usize]))
+    }
+}
+
+#[cfg(target_os = "windows")]
+fn is_foreground_shell_surface() -> bool {
+    let fg = unsafe { GetForegroundWindow() };
+    let Some(class_name) = get_window_class_name(fg) else {
+        return false;
+    };
+    matches!(
+        class_name.as_str(),
+        "Shell_TrayWnd"
+            | "Shell_SecondaryTrayWnd"
+            | "Windows.UI.Core.CoreWindow"
+            | "XamlExplorerHostIslandWindow"
+            | "TopLevelWindowForOverflowXamlIsland"
+            | "ControlCenterWindow"
+    )
+}
+
+#[cfg(target_os = "windows")]
+fn is_behind_taskbar(hwnd: isize) -> bool {
+    if hwnd == 0 {
+        return false;
+    }
+    let mut cur = hwnd;
+    for _ in 0..64 {
+        let prev = unsafe { GetWindow(cur, GW_HWNDPREV) };
+        if prev == 0 || prev == cur {
+            break;
+        }
+        if let Some(cls) = get_window_class_name(prev) {
+            if cls == "Shell_TrayWnd" || cls == "Shell_SecondaryTrayWnd" {
+                return true;
+            }
+        }
+        cur = prev;
+    }
+    false
 }
 
 /// Inicia un mantenedor reactivo de z-order y geometría para Windows cuando el modo embebido está activo
@@ -273,25 +313,31 @@ pub fn start_windows_embedded_zorder_keeper(app: AppHandle) {
         .spawn(move || {
             let mut tick: u32 = 0;
             loop {
-                std::thread::sleep(std::time::Duration::from_millis(350));
+                std::thread::sleep(std::time::Duration::from_millis(220));
                 if !WINDOWS_EMBEDDED_ACTIVE.load(Ordering::Relaxed) {
                     tick = 0;
                     continue;
                 }
                 tick = tick.wrapping_add(1);
 
-                // Reafirmar topmost inmediatamente si el usuario hizo clic en la barra de tareas,
-                // o periódicamente cada ~1.4s como red de seguridad
-                if is_foreground_taskbar() || tick % 4 == 0 {
-                    if let Some(win) = app.get_webview_window("main") {
-                        if win.is_visible().unwrap_or(false) {
-                            reinforce_topmost_noactivate(&win.as_ref().window());
+                if let Some(win) = app.get_webview_window("main") {
+                    if win.is_visible().unwrap_or(false) {
+                        let raw_win = win.as_ref().window();
+                        let behind_bar = raw_win
+                            .hwnd()
+                            .map(|h| is_behind_taskbar(h.0 as isize))
+                            .unwrap_or(false);
+
+                        // Reafirmar topmost sin robar foco si la barra quedó por encima
+                        // (ej. al abrir Acciones Rápidas, Notificaciones, Menú Inicio o tray overflow)
+                        if behind_bar || is_foreground_shell_surface() || tick % 6 == 0 {
+                            reinforce_topmost_noactivate(&raw_win);
                         }
                     }
                 }
 
-                // Cada ~2.1s comprobar si cambió la posición o tamaño de la barra de tareas
-                if tick % 6 == 0 {
+                // Cada ~2.2s comprobar si cambió la posición o tamaño de la barra de tareas
+                if tick % 10 == 0 {
                     if let Some(state) = app.try_state::<crate::settings::SettingsState>() {
                         if let Ok(guard) = state.current.lock() {
                             let settings = guard.clone();
@@ -814,6 +860,7 @@ pub fn apply_window_mode(app: &AppHandle, settings: &AppSettings) -> EffectiveSe
             is_compact: is_mini,
             is_embedded: false,
             is_liquid_glass: is_glass,
+            is_acrylic: false,
             target_height: target_h,
         };
     }
@@ -828,10 +875,12 @@ pub fn apply_window_mode(app: &AppHandle, settings: &AppSettings) -> EffectiveSe
                 is_compact: true,
                 is_embedded: true,
                 is_liquid_glass: false,
+                is_acrylic: false,
                 target_height: h,
             };
         } else {
             let was_embedded = WINDOWS_EMBEDDED_ACTIVE.swap(false, Ordering::Relaxed);
+            let is_acrylic = settings.windows_style == "acrylic";
             if let Some(win) = app.get_webview_window("main") {
                 let _ = win.set_size(tauri::Size::Logical(LogicalSize {
                     width: NORMAL_WINDOW_WIDTH,
@@ -849,6 +898,7 @@ pub fn apply_window_mode(app: &AppHandle, settings: &AppSettings) -> EffectiveSe
                 is_compact: false,
                 is_embedded: false,
                 is_liquid_glass: false,
+                is_acrylic,
                 target_height: NORMAL_CARD_HEIGHT,
             };
         }
@@ -863,6 +913,7 @@ pub fn apply_window_mode(app: &AppHandle, settings: &AppSettings) -> EffectiveSe
             is_compact: false,
             is_embedded: false,
             is_liquid_glass: false,
+            is_acrylic: false,
             target_height: NORMAL_CARD_HEIGHT,
         }
     }
@@ -900,8 +951,9 @@ pub fn open_settings_window(app: AppHandle) -> Result<(), String> {
         "settings",
         WebviewUrl::App("index.html?view=settings".into()),
     )
-    .title("Configuración — Banana Music Controller")
-    .inner_size(420.0, 380.0)
+    .title("Banana Music Controller")
+    .decorations(false)
+    .inner_size(420.0, 560.0)
     .resizable(false)
     .minimizable(false)
     .maximizable(false)

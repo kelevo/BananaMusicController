@@ -7,6 +7,7 @@ interface AudioWaveSpectrumProps {
   isPlaying: boolean;
   palette: FourColorPalette;
   size?: number;
+  isEmbedded?: boolean;
 }
 
 const POINTS_COUNT = 80; // 80 puntos para un trazado suave de las alas y el pellizco central
@@ -40,10 +41,11 @@ export const AudioWaveSpectrum: React.FC<AudioWaveSpectrumProps> = ({
   isPlaying,
   palette,
   size = 52,
+  isEmbedded = false,
 }) => {
-  const canvasSize = Math.round(size * 2.3);
+  const canvasSize = Math.round(size * (isEmbedded ? 3.2 : 2.3));
   const baseRadius = size / 2;
-  const scaleRatio = size / 52;
+  const scaleRatio = (size / 52) * (isEmbedded ? 1.95 : 1.0);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animFrameIdRef = useRef<number | null>(null);
   const amplitudeRef = useRef<number>(isPlaying ? 1.0 : 0.0);
@@ -255,7 +257,7 @@ export const AudioWaveSpectrum: React.FC<AudioWaveSpectrumProps> = ({
         animFrameIdRef.current = null;
       }
     };
-  }, [isPlaying, palette, size]);
+  }, [isPlaying, palette, size, isEmbedded]);
 
   return (
     <canvas
