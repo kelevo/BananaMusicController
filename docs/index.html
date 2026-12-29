@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Banana Music Controller — Widget Multimedia Liquid Glass para macOS y Windows</title>
+  <meta
+    name="description"
+    content="Widget multimedia flotante, minimalista y siempre visible con Liquid Glass nativo en macOS, detección multi-navegador por CoreAudio, Mini Reproductor y soporte para Windows 11. Construido con Tauri v2 y Rust."
+  >
+  <meta name="theme-color" content="#050507">
+  <meta property="og:title" content="Banana Music Controller — macOS &amp; Windows 11">
+  <meta
+    property="og:description"
+    content="Controla Spotify, Apple Music, Chrome, Safari, Brave, Arc, Firefox y más con estética Apple Liquid Glass y visualizador bilateral de audio en tiempo real."
+  >
+  <meta property="og:image" content="assets/Demostracion.png">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/png" href="assets/icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <!-- Resplandores ambientales de fondo para acentuar el efecto Liquid Glass -->
+  <div class="ambient-stage" aria-hidden="true">
+    <div class="ambient-orb orb-green"></div>
+    <div class="ambient-orb orb-blue"></div>
+    <div class="ambient-orb orb-violet"></div>
+  </div>
+
+  <!-- Navegación flotante Liquid Glass -->
+  <header class="site-header" id="top">
+    <nav class="nav-pill glass-surface" aria-label="Navegación principal">
+      <a class="nav-brand" href="#top" aria-label="Banana Music Controller Inicio">
+        <img src="assets/icon.png" alt="" width="24" height="24" class="nav-brand-icon">
+        <span class="nav-brand-name">Banana Music</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="#caracteristicas">Características</a></li>
+        <li><a href="#vista-previa">Vista previa</a></li>
+        <li><a href="#instalacion">Descarga</a></li>
+        <li><a href="#controles">Controles</a></li>
+        <li><a href="#desarrollo">Desarrollo</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a
+          class="nav-link-subtle"
+          href="https://www.figma.com/design/6EtsPeLus2Z8ar69ERekLE/Banana-Music-Controller?node-id=0-1&t=ioVvL8rUS4zmPQxr-1"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Figma
+        </a>
+        <a
+          class="btn-pill btn-primary btn-sm"
+          href="https://github.com/kelevo/Banana-Music-Controller/releases"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Descargar
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero container">
+      <div class="hero-copy reveal">
+        <div class="eyebrow-pill glass-surface">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>macOS 12+ · Liquid Glass Nativo · Windows 11</span>
+        </div>
+
+        <h1 class="hero-title">
+          Tu música, siempre a la vista.<br>
+          <span class="title-gradient">En auténtico Liquid Glass.</span>
+        </h1>
+
+        <p class="hero-subtitle">
+          Widget multimedia flotante, minimalista y ultraligero construido con <strong>Tauri v2 y Rust</strong>.
+          Sincroniza Spotify, Apple Music y tus navegadores favoritos con carátula circular reactiva al ritmo y espectro bilateral en tiempo real.
+        </p>
+
+        <div class="hero-cta-row">
+          <a
+            class="btn-pill btn-primary"
+            href="https://github.com/kelevo/Banana-Music-Controller/releases"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Descargar última versión</span>
+          </a>
+
+          <a
+            class="btn-pill btn-glass glass-surface"
+            href="https://github.com/kelevo/Banana-Music-Controller"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.14 0 1.54-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"></path>
+            </svg>
+            <span>Ver en GitHub</span>
+          </a>
+
+          <a
+            class="btn-pill btn-glass glass-surface"
+            href="https://www.figma.com/design/6EtsPeLus2Z8ar69ERekLE/Banana-Music-Controller?node-id=0-1&t=ioVvL8rUS4zmPQxr-1"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span>Sistema de diseño en Figma</span>
+          </a>
+        </div>
+      </div>
+
+      <figure class="hero-showcase glass-card reveal">
+        <img
+          src="assets/Demostracion.png"
+          alt="Banana Music Controller — Vista principal del widget multimedia en macOS y Windows"
+          width="1600"
+          height="702"
+          fetchpriority="high"
+          class="hero-banner-img"
+        >
+      </figure>
+
+      <!-- Métricas técnicas -->
+      <div class="metrics-strip reveal" aria-label="Indicadores de rendimiento y arquitectura">
+        <div class="metric-item glass-surface">
+          <span class="metric-value">&lt; 35 MB</span>
+          <span class="metric-label">Consumo de RAM</span>
+        </div>
+        <div class="metric-item glass-surface">
+          <span class="metric-value">&lt; 0.1%</span>
+          <span class="metric-label">Uso de CPU en reposo</span>
+        </div>
+        <div class="metric-item glass-surface">
+          <span class="metric-value">10+ Apps</span>
+          <span class="metric-label">Navegadores y reproductores</span>
+        </div>
+        <div class="metric-item glass-surface">
+          <span class="metric-value">Tauri v2</span>
+          <span class="metric-label">Backend nativo en Rust</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- BENTO GRID DE CARACTERÍSTICAS -->
+    <section id="caracteristicas" class="section container">
+      <div class="section-header reveal">
+        <span class="section-kicker">Diseñado con obsesión por el detalle</span>
+        <h2 class="section-title">Estética nativa. Ingeniería sin fricción.</h2>
+        <p class="section-lead">
+          Cada superficie, animación y detección de audio está construida con APIs nativas del sistema operativo para integrarse como parte de macOS y Windows 11.
+        </p>
+      </div>
+
+      <div class="bento-grid">
+        <!-- Card 1: Liquid Glass Nativo -->
+        <article class="bento-card bento-span-2 glass-card reveal">
+          <div class="card-tag">macOS 26/27+ &amp; Dark Mode</div>
+          <h3>Liquid Glass nativo con borde especular</h3>
+          <p>
+            Alterna en vivo entre el estilo <strong>Dark</strong> y <strong>Liquidglass</strong> impulsado por
+            <code>NSGlassEffectView (Clear)</code> con refracción real del escritorio, borde especular degradado
+            <code>LiquidGlass_stroke</code>, tinte dinámico de la carátula y fallback automático a
+            <code>NSVisualEffectView</code> en versiones anteriores de macOS.
+          </p>
+          <div class="mini-pill-preview" aria-hidden="true">
+            <div class="preview-chip preview-dark">Dark</div>
+            <div class="preview-chip preview-glass">Liquidglass</div>
+          </div>
+        </article>
+
+        <!-- Card 2: Espectro de Audio Interactivo -->
+        <article class="bento-card glass-card reveal">
+          <div class="card-header-inline">
+            <span class="card-tag">CoreAudio &amp; WASAPI</span>
+            <button
+              type="button"
+              class="wave-toggle-btn"
+              id="waveToggleBtn"
+              aria-label="Pausar animación de ondas"
+            >
+              Pausar
+            </button>
+          </div>
+          <h3>Espectro bilateral con AGC</h3>
+          <p>
+            Tres capas concéntricas impulsadas por <strong>bajos, medios y agudos</strong> con Control Automático de Ganancia y detección de transitorios. Reposo total cuando no hay audio.
+          </p>
+          <div class="wave-demo" id="waveDemo" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span>
+          </div>
+        </article>
+
+        <!-- Card 3: Multi-navegador CoreAudio -->
+        <article class="bento-card bento-span-2 glass-card reveal">
+          <div class="card-tag">Detección Inteligente</div>
+          <h3>Detecta audio real en todos tus navegadores</h3>
+          <p>
+            En macOS consulta directamente los procesos con salida de audio activa vía <strong>CoreAudio</strong> (incluidos subprocesos <em>Helper/Renderer</em>), evitando que pestañas inactivas bloqueen al reproductor real. Prioridad estricta: <strong>Spotify &gt; Apple Music &gt; Navegadores &gt; Otros</strong>, sin abrir apps cerradas.
+          </p>
+          <ul class="source-pills" aria-label="Aplicaciones y navegadores compatibles">
+            <li>Spotify</li>
+            <li>Apple Music</li>
+            <li>Google Chrome</li>
+            <li>Safari</li>
+            <li>Brave</li>
+            <li>Arc</li>
+            <li>Microsoft Edge</li>
+            <li>Firefox</li>
+            <li>Opera / GX</li>
+            <li>Vivaldi</li>
+            <li>Zen Browser</li>
+            <li>Windows GSMTC</li>
+          </ul>
+        </article>
+
+        <!-- Card 4: Mini Reproductor y Windows Taskbar -->
+        <article class="bento-card glass-card reveal">
+          <div class="card-tag">Adaptable</div>
+          <h3>Mini Reproductor y Barra de Tareas</h3>
+          <p>
+            En macOS, cambia al instante al modo ultra-compacto de <strong>222×42 px</strong>. En Windows 11/10, embébelo directamente en tu barra de tareas a izquierda o derecha con soporte multi-monitor.
+          </p>
+        </article>
+
+        <!-- Card 5: Tray-Only -->
+        <article class="bento-card glass-card reveal">
+          <div class="card-tag">Cero Distracciones</div>
+          <h3>Modo Tray-Only invisible</h3>
+          <p>
+            Vive únicamente en la <strong>Barra de Menús</strong> de macOS (<code>LSUIElement</code>, icono template Retina <code>@2x</code>) o en el <strong>System Tray</strong> de Windows (<code>WS_EX_TOOLWINDOW</code>), sin saturar el Dock ni la barra de tareas.
+          </p>
+        </article>
+
+        <!-- Card 6: Carátula y Paleta Dinámica -->
+        <article class="bento-card bento-span-2 glass-card reveal">
+          <div class="card-tag">Color Adaptativo</div>
+          <h3>Carátula circular edge-to-edge y paleta de 4 colores</h3>
+          <p>
+            El medallón circular pulsa elásticamente en GPU al golpe del bombo. Extrae en tiempo real 4 tonos armónicos de cada carátula (y una paleta monocromática dedicada en blanco y negro para Apple Music), manteniendo controles bloqueados con elegancia cuando no hay reproducción activa.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- VISTA PREVIA, GALERÍA Y VIDEO -->
+    <section id="vista-previa" class="section container">
+      <div class="section-header reveal">
+        <span class="section-kicker">Diseño UI/UX en acción</span>
+        <h2 class="section-title">Obsérvalo respirar en macOS.</h2>
+        <p class="section-lead">
+          Compara el reproductor normal y el mini reproductor en ambos estilos, explora la ventana de configuración minimalista y mira la demostración real en video.
+        </p>
+      </div>
+
+      <!-- Video Demo -->
+      <figure class="video-frame glass-card reveal">
+        <video
+          controls
+          preload="metadata"
+          poster="assets/Demostracion.png"
+          width="1600"
+          height="900"
+          class="demo-video"
+        >
+          <source src="assets/Demo.mp4" type="video/mp4">
+          Tu navegador no soporta la reproducción de video HTML5. Puedes descargar
+          <a href="assets/Demo.mp4">Demo.mp4</a> directamente.
+        </video>
+        <figcaption class="media-caption">
+          Demostración real en macOS: transición en vivo entre modos, Liquid Glass, visualizador bilateral y sincronización multimedia.
+        </figcaption>
+      </figure>
+
+      <!-- Capturas clicables con Lightbox -->
+      <div class="gallery-grid">
+        <figure class="gallery-card glass-card reveal">
+          <button
+            type="button"
+            class="gallery-trigger"
+            data-lightbox-src="assets/MacOS.jpg"
+            data-lightbox-alt="Comparativa Reproductor Normal y Mini en estilos Dark y Liquid Glass sobre macOS"
+            data-lightbox-caption="Reproductor Normal y Mini Reproductor — Comparativa Dark vs. Liquid Glass en macOS"
+          >
+            <img
+              src="assets/MacOS.jpg"
+              alt="Comparativa Reproductor Normal y Mini en estilos Dark y Liquid Glass sobre macOS"
+              width="883"
+              height="1023"
+              loading="lazy"
+            >
+            <span class="zoom-badge" aria-hidden="true">Ampliar</span>
+          </button>
+          <figcaption class="media-caption">
+            <strong>Reproductor Normal y Mini:</strong> estilos Dark y Liquid Glass lado a lado sobre el escritorio de macOS.
+          </figcaption>
+        </figure>
+
+        <figure class="gallery-card glass-card reveal">
+          <button
+            type="button"
+            class="gallery-trigger"
+            data-lightbox-src="assets/ConfiguracionBananaMusicControllerMacOS.png"
+            data-lightbox-alt="Ventana de Configuración minimalista para macOS con selectores de Modo y Estilo"
+            data-lightbox-caption="Ventana de Configuración Minimalista (#0F0F0F) con selectores en vivo y firma de Kelevo Estudio"
+          >
+            <img
+              src="assets/ConfiguracionBananaMusicControllerMacOS.png"
+              alt="Ventana de Configuración minimalista para macOS con selectores de Modo y Estilo"
+              width="546"
+              height="505"
+              loading="lazy"
+            >
+            <span class="zoom-badge" aria-hidden="true">Ampliar</span>
+          </button>
+          <figcaption class="media-caption">
+            <strong>Ventana de Configuración (macOS):</strong> diseño minimalista <code>#0F0F0F</code> con cambios en tiempo real y persistencia automática en <code>settings.json</code>.
+          </figcaption>
+        </figure>
+      </div>
+
+      <!-- Banner Figma -->
+      <div class="figma-banner glass-card reveal">
+        <div class="figma-banner-content">
+          <img
+            src="assets/LogoCompletoBlanco.svg"
+            alt="Logotipo oficial de Banana Music Controller"
+            width="210"
+            height="56"
+            loading="lazy"
+            class="figma-brand-logo"
+          >
+          <div>
+            <h3>Explora el sistema de diseño oficial en Figma</h3>
+            <p>
+              Componentes completos, tokens de <code>LiquidGlass_stroke</code>, variantes Dark/Liquid Glass, Mini Reproductor e iconografía oficial de Kelevo Estudio.
+            </p>
+          </div>
+        </div>
+        <a
+          class="btn-pill btn-primary"
+          href="https://www.figma.com/design/6EtsPeLus2Z8ar69ERekLE/Banana-Music-Controller?node-id=0-1&t=ioVvL8rUS4zmPQxr-1"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Abrir en Figma
+        </a>
+      </div>
+    </section>
+
+    <!-- INSTALACIÓN Y DESCARGA -->
+    <section id="instalacion" class="section container">
+      <div class="section-header reveal">
+        <span class="section-kicker">Listo en segundos</span>
+        <h2 class="section-title">Instalación y Descarga</h2>
+        <p class="section-lead">
+          Descarga el instalador oficial o la versión ejecutable directa desde GitHub Releases para tu sistema operativo.
+        </p>
+      </div>
+
+      <div class="install-panel glass-card reveal">
+        <div class="segmented-control" role="tablist" aria-label="Seleccionar sistema operativo">
+          <button
+            type="button"
+            role="tab"
+            id="tab-macos"
+            class="segment-btn is-active"
+            aria-selected="true"
+            aria-controls="panel-macos"
+            data-os-tab="macos"
+          >
+            macOS (Apple Silicon &amp; Intel)
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-windows"
+            class="segment-btn"
+            aria-selected="false"
+            aria-controls="panel-windows"
+            data-os-tab="windows"
+          >
+            Windows 11 / 10 (x64)
+          </button>
+        </div>
+
+        <div id="panel-macos" role="tabpanel" aria-labelledby="tab-macos" class="os-panel">
+          <div class="install-grid">
+            <div class="install-option glass-surface">
+              <span class="option-badge">Recomendado</span>
+              <h3>Instalador Oficial DMG</h3>
+              <p>
+                <code>banana-music-controller_0.1.0_aarch64.dmg</code> — Imagen de disco personalizada con diseño <code>#0F0F0F</code> de Kelevo Estudio. Abre el archivo y arrastra el icono hacia tu carpeta de <strong>Aplicaciones</strong>.
+              </p>
+            </div>
+            <div class="install-option glass-surface">
+              <span class="option-badge">Directo</span>
+              <h3>Aplicación Directa (.app)</h3>
+              <p>
+                <code>banana-music-controller.app</code> — Ejecutable nativo compatible con macOS 12.0+ y efecto <strong>Liquid Glass</strong> nativo en macOS 26/27+.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div id="panel-windows" role="tabpanel" aria-labelledby="tab-windows" class="os-panel" hidden>
+          <div class="install-grid">
+            <div class="install-option glass-surface">
+              <span class="option-badge">Recomendado</span>
+              <h3>Instalador Oficial NSIS</h3>
+              <p>
+                <code>banana-music-controller_0.1.0_x64-setup.exe</code> — Asistente de instalación de Windows con accesos directos automáticos en el Menú Inicio y Escritorio.
+              </p>
+            </div>
+            <div class="install-option glass-surface">
+              <span class="option-badge">Sin instalación</span>
+              <h3>Versión Portable (.exe)</h3>
+              <p>
+                <code>banana-music-controller.exe</code> — Binario único ejecutable listo para correr desde cualquier carpeta con integración GSMTC y WASAPI Loopback.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="install-footer">
+          <a
+            class="btn-pill btn-primary"
+            href="https://github.com/kelevo/Banana-Music-Controller/releases"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Ir a GitHub Releases
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTROLES Y GESTOS -->
+    <section id="controles" class="section container">
+      <div class="section-header reveal">
+        <span class="section-kicker">Interacción intuitiva</span>
+        <h2 class="section-title">Controles y Gestos</h2>
+      </div>
+
+      <div class="table-card glass-card reveal">
+        <div class="table-scroll">
+          <table class="controls-table">
+            <thead>
+              <tr>
+                <th scope="col">Acción</th>
+                <th scope="col">Gesto / Control</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Mover widget</strong></td>
+                <td><kbd>Clic izquierdo</kbd> sostenido y arrastrar fuera de los botones</td>
+              </tr>
+              <tr>
+                <td><strong>Alinear a la esquina (Snap)</strong></td>
+                <td><kbd>Doble clic</kbd> sobre el widget (respeta Dock, Barra de Menús y Taskbar)</td>
+              </tr>
+              <tr>
+                <td><strong>Menú contextual</strong></td>
+                <td><kbd>Clic derecho</kbd> sobre el widget (Configuración / Alinear / Cerrar)</td>
+              </tr>
+              <tr>
+                <td><strong>Abrir Configuración</strong></td>
+                <td><kbd>Clic derecho</kbd> en el icono de la Barra de Menús / System Tray → <em>Configuración</em></td>
+              </tr>
+              <tr>
+                <td><strong>Control de reproducción</strong></td>
+                <td>Play / Pause, Canción anterior y Canción siguiente (con fallback de teclas multimedia nativas)</td>
+              </tr>
+              <tr>
+                <td><strong>Buscar posición (Seek)</strong></td>
+                <td>Clic o arrastre en la barra de progreso (modo Reproductor normal)</td>
+              </tr>
+              <tr>
+                <td><strong>Barra de Menús / Tray</strong></td>
+                <td><kbd>Clic izquierdo</kbd> alterna visibilidad · <kbd>Clic derecho</kbd> abre el menú</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- DESARROLLO LOCAL Y OPENSPEC -->
+    <section id="desarrollo" class="section container">
+      <div class="section-header reveal">
+        <span class="section-kicker">Open Source · Spec-Driven</span>
+        <h2 class="section-title">Desarrollo Local y Arquitectura</h2>
+        <p class="section-lead">
+          Compila desde el código fuente con Node.js 18+ y Rust 1.77+, o explora las especificaciones vivas gestionadas con OpenSpec.
+        </p>
+      </div>
+
+      <div class="accordion-stack reveal">
+        <details class="glass-card accordion-item" name="dev-docs" open>
+          <summary>Compilar y ejecutar en local</summary>
+          <div class="accordion-body">
+            <p class="accordion-note">
+              Requisitos: <strong>Node.js 18+</strong>, <strong>Rust 1.77+</strong>, Xcode Command Line Tools en macOS o Visual Studio C++ Build Tools en Windows.
+            </p>
+            <div class="code-shell">
+              <div class="code-toolbar">
+                <span>Shell</span>
+                <button type="button" class="copy-btn" data-copy-target="code-setup">Copiar</button>
+              </div>
+              <pre role="region" aria-label="Comandos de desarrollo local" tabindex="0"><code id="code-setup">git clone https://github.com/kelevo/Banana-Music-Controller.git
+cd Banana-Music-Controller
+npm install
+npm run tauri dev
+
+# Compilar instalador de producción (DMG en macOS / NSIS en Windows)
+npm run tauri build</code></pre>
+            </div>
+          </div>
+        </details>
+
+        <details class="glass-card accordion-item" name="dev-docs">
+          <summary>Flujo de trabajo con OpenSpec</summary>
+          <div class="accordion-body">
+            <p class="accordion-note">
+              El proyecto mantiene sus especificaciones vivas por capacidad en <code>openspec/specs/</code> y sus propuestas en <code>openspec/changes/</code>.
+            </p>
+            <div class="code-shell">
+              <div class="code-toolbar">
+                <span>OpenSpec CLI</span>
+                <button type="button" class="copy-btn" data-copy-target="code-openspec">Copiar</button>
+              </div>
+              <pre role="region" aria-label="Comandos de OpenSpec CLI" tabindex="0"><code id="code-openspec">openspec list --specs
+openspec validate --all --strict
+openspec view</code></pre>
+            </div>
+          </div>
+        </details>
+
+        <details class="glass-card accordion-item" name="dev-docs">
+          <summary>Arquitectura del repositorio</summary>
+          <div class="accordion-body">
+            <div class="code-shell">
+              <div class="code-toolbar">
+                <span>Estructura</span>
+              </div>
+              <pre role="region" aria-label="Estructura de directorios del proyecto" tabindex="0"><code>Banana-Music-Controller/
+├── docs/                           # Esta página de GitHub Pages (HTML + CSS + JS)
+├── openspec/                       # Especificaciones vivas y cambios (Spec-Driven)
+├── src/                            # Frontend React 19 + TypeScript (Widget &amp; Settings)
+│   ├── components/                 # AudioWidget, AudioWaveSpectrum, ArtworkSection...
+│   ├── styles/                     # Dark, Liquid Glass y Mini Reproductor
+│   └── utils/                      # Extractor cromático de 4 colores
+└── src-tauri/                      # Backend Rust (Tauri v2)
+    └── src/
+        ├── audio_visualizer.rs     # CoreAudio / WASAPI Loopback + AGC
+        ├── media_controller.rs     # Coordinador multimedia y GSMTC Windows
+        ├── media_controller_macos.rs # CoreAudio Process Audio + Multi-navegador macOS
+        ├── window_manager.rs       # Liquid Glass (NSGlassEffectView), Mini y Snap
+        └── settings.rs             # Persistencia en settings.json</code></pre>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer container">
+    <div class="footer-card glass-surface">
+      <div class="footer-brand">
+        <img
+          src="assets/LogoMinusOneKelevo.svg"
+          alt="Kelevo Estudio"
+          width="148"
+          height="28"
+          loading="lazy"
+          class="kelevo-logo"
+        >
+        <p>
+          Desarrollado por
+          <a href="https://github.com/kelevo" target="_blank" rel="noopener noreferrer">Patrick J. Hernandez</a>
+          · Licencia <a href="https://github.com/kelevo/Banana-Music-Controller/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT</a>
+        </p>
+      </div>
+
+      <div class="footer-links">
+        <a href="https://github.com/kelevo/Banana-Music-Controller" target="_blank" rel="noopener noreferrer">Repositorio</a>
+        <a href="https://github.com/kelevo/Banana-Music-Controller/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        <a href="https://www.figma.com/design/6EtsPeLus2Z8ar69ERekLE/Banana-Music-Controller?node-id=0-1&t=ioVvL8rUS4zmPQxr-1" target="_blank" rel="noopener noreferrer">Figma</a>
+        <a href="#top">Volver arriba ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lightbox nativo con light-dismiss (closedby="any" + fallback Safari en app.js) -->
+  <dialog id="lightbox" class="lightbox-dialog" closedby="any" aria-labelledby="lightboxCaption">
+    <div class="lightbox-frame glass-surface">
+      <form method="dialog" class="lightbox-bar">
+        <p id="lightboxCaption" class="lightbox-caption"></p>
+        <button type="submit" class="lightbox-close" aria-label="Cerrar vista ampliada">✕</button>
+      </form>
+      <img id="lightboxImage" src="" alt="" class="lightbox-img">
+    </div>
+  </dialog>
+</body>
+</html>

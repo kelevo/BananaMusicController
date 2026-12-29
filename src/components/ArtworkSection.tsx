@@ -162,6 +162,82 @@ export const ArtworkSection: React.FC<ArtworkSectionProps> = ({
             />
           </div>
         );
+      case "Brave":
+        return (
+          <div
+            className="artwork-source-badge"
+            style={{ background: "linear-gradient(135deg, #FB542B 0%, #D9381E 100%)" }}
+            title="Brave"
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L4 5.5V12C4 16.8 7.4 20.9 12 22C16.6 20.9 20 16.8 20 12V5.5L12 2Z" stroke="white" strokeWidth="2" strokeLinejoin="round" />
+              <path d="M9 10L12 13L15 10" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </div>
+        );
+      case "Arc":
+        return (
+          <div
+            className="artwork-source-badge"
+            style={{ background: "linear-gradient(135deg, #4F46E5 0%, #9333EA 100%)" }}
+            title="Arc"
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path d="M5 17C5 11.477 8.134 7 12 7C15.866 7 19 11.477 19 17" stroke="white" strokeWidth="2.4" strokeLinecap="round" />
+              <path d="M8.5 17C8.5 13.686 10.067 11 12 11C13.933 11 15.5 13.686 15.5 17" stroke="white" strokeWidth="2.2" strokeLinecap="round" />
+            </svg>
+          </div>
+        );
+      case "Edge":
+        return (
+          <div
+            className="artwork-source-badge"
+            style={{ background: "linear-gradient(135deg, #0078D4 0%, #00B4D8 100%)" }}
+            title="Microsoft Edge"
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="8" stroke="white" strokeWidth="2.2" />
+              <path d="M8 12.5H16C16 9.8 14.2 8 12 8C9.8 8 8 9.8 8 12C8 14.5 10 16 12.5 16C14 16 15.2 15.4 15.8 14.6" stroke="white" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+          </div>
+        );
+      case "Firefox":
+        return (
+          <div
+            className="artwork-source-badge"
+            style={{ background: "linear-gradient(135deg, #FF7139 0%, #E62E7B 100%)" }}
+            title="Firefox"
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="8" stroke="white" strokeWidth="2.2" />
+              <path d="M15.5 9.5C14.5 7.8 12.3 7.3 10.5 8.2C8.7 9.1 8 11.4 9 13.3C10 15.2 12.4 15.8 14.5 14.8" stroke="white" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+          </div>
+        );
+      case "Opera":
+        return (
+          <div
+            className="artwork-source-badge"
+            style={{ background: "linear-gradient(135deg, #FF1B2D 0%, #A70014 100%)" }}
+            title="Opera"
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <ellipse cx="12" cy="12" rx="6.5" ry="8" stroke="white" strokeWidth="2.8" />
+            </svg>
+          </div>
+        );
+      case "Vivaldi":
+        return (
+          <div
+            className="artwork-source-badge"
+            style={{ background: "linear-gradient(135deg, #EF3939 0%, #B91C1C 100%)" }}
+            title="Vivaldi"
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path d="M7.5 7.5L12 17L16.5 7.5" stroke="white" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </div>
+        );
       case "MediaPlayer":
       case "Unknown":
       default:
