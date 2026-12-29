@@ -71,6 +71,48 @@ export function getFallbackFourPalette(
         waveMiddle: "#A1A1AA",
         waveInner: "#27272A",
       };
+    case "Brave":
+      return {
+        backgroundColor: "#FB542B",
+        waveOuter: "#FF7849",
+        waveMiddle: "#FB542B",
+        waveInner: "#9A2411",
+      };
+    case "Arc":
+      return {
+        backgroundColor: "#4F46E5",
+        waveOuter: "#818CF8",
+        waveMiddle: "#A855F7",
+        waveInner: "#312E81",
+      };
+    case "Edge":
+      return {
+        backgroundColor: "#0078D4",
+        waveOuter: "#38BDF8",
+        waveMiddle: "#0EA5E9",
+        waveInner: "#0C4A6E",
+      };
+    case "Firefox":
+      return {
+        backgroundColor: "#FF7139",
+        waveOuter: "#FB923C",
+        waveMiddle: "#F43F5E",
+        waveInner: "#7C2D12",
+      };
+    case "Opera":
+      return {
+        backgroundColor: "#FF1B2D",
+        waveOuter: "#FF4D5E",
+        waveMiddle: "#E11D48",
+        waveInner: "#881337",
+      };
+    case "Vivaldi":
+      return {
+        backgroundColor: "#EF3939",
+        waveOuter: "#F87171",
+        waveMiddle: "#EF4444",
+        waveInner: "#7F1D1D",
+      };
     case "MediaPlayer":
       return {
         backgroundColor: "#2563EB",

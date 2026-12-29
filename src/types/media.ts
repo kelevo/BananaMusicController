@@ -1,13 +1,19 @@
 export type PlaybackStatus = 'Playing' | 'Paused' | 'Stopped' | 'Closed';
 
-export type MediaSourceApp = 
-  | 'Spotify' 
-  | 'Chrome' 
-  | 'YouTube' 
-  | 'Udemy' 
+export type MediaSourceApp =
+  | 'Spotify'
+  | 'Chrome'
+  | 'YouTube'
+  | 'Udemy'
   | 'Safari'
   | 'AppleMusic'
-  | 'MediaPlayer' 
+  | 'Brave'
+  | 'Arc'
+  | 'Edge'
+  | 'Firefox'
+  | 'Opera'
+  | 'Vivaldi'
+  | 'MediaPlayer'
   | 'Unknown';
 
 export interface MediaState {

@@ -45,6 +45,12 @@ pub enum MediaSourceApp {
     Udemy,
     Safari,
     AppleMusic,
+    Brave,
+    Arc,
+    Edge,
+    Firefox,
+    Opera,
+    Vivaldi,
     MediaPlayer,
     Unknown,
 }
